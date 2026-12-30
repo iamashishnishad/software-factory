@@ -2,10 +2,12 @@
 
 Give it a ticket. AI agents write the spec, code and tests. You approve twice. It merges into your **local git repo**. No GitHub needed.
 
-```
-ticket -> baseline checks -> spec -> YOU APPROVE -> build -> checks -> AI review -> YOU APPROVE -> merge
-                                                      ^---- fix loop, max 3 ----'
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
+  <img src="docs/how-it-works-light.svg" alt="Ticket, AI writes the spec, you approve the spec, AI builds and checks the code (up to 3 tries), you approve the code, merged into your local git repo">
+</picture>
+
+**No API key needed.** It connects to your own Claude Code through an MCP server and uses your Claude subscription.
 
 ## Quick start
 
@@ -28,6 +30,12 @@ Claude writes a spec and stops. Read and approve it on the web page, then tell C
 On the page you can watch each step live: notes, files as they change, checks. While a job is running, Claude's permission questions appear there too, with Allow and Deny (the hook is in `.claude/settings.json`). If the page is closed, Claude asks in its own window as usual. Claude has no approve tool, on purpose.
 
 **macOS:** if Docker says "operation not permitted", it cannot read your Documents, Desktop or Downloads folder. Put this in `.env`, with your own full path: `FACTORY_WORK_ROOT=/Users/YOU/.software-factory/work`
+
+**From another folder:** the server connects by itself only when Claude Code is opened in this folder. To use it everywhere, run this once with your own path. Claude then asks its permission questions in its own window, not on the page.
+
+```bash
+claude mcp add --scope user software-factory -- uv --directory /full/path/to/software-factory run factory mcp
+```
 
 Good to know:
 
