@@ -1,0 +1,15 @@
+# The factory reads this from your base branch. The agent cannot change it.
+image = "factory-sandbox:latest"
+protected = ["*.env", ".env*"]
+
+[[checks]]
+name = "tests"
+command = "pytest -q -p no:cacheprovider"
+
+[[checks]]
+name = "lint"
+command = "ruff check ."
+
+[[checks]]
+name = "security"
+command = "bandit -q -r app"

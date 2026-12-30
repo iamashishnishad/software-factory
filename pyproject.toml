@@ -1,0 +1,42 @@
+[project]
+name = "software-factory"
+version = "0.1.0"
+description = "Ticket -> spec -> code -> checks -> review -> merge, with human approval gates"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "sqlalchemy>=2.0",
+  "psycopg[binary]>=3.2",
+  "alembic>=1.13",
+  "pydantic>=2.8",
+  "pydantic-settings>=2.4",
+  "typer>=0.12",
+  "mcp>=2.4.1",
+]
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6", "mypy>=1.11"]
+[project.scripts]
+factory = "factory.cli:app"
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+[tool.hatch.build.targets.wheel]
+packages = ["factory"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+[tool.ruff]
+line-length = 100
+extend-exclude = ["migrations/versions", "var"]
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = ["S603", "S607", "B008"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"examples/*" = ["S101"]
+[tool.mypy]
+strict = true
+packages = ["factory"]

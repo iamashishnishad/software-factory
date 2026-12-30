@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Factory</title>
+<script nonce="__NONCE__">
+{ const t = localStorage.theme || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = t; }
+</script>
+<style>
+:root{color-scheme:light;--bg:#eef0ee;--panel:#fff;--sunk:#f5f6f4;--text:#141a18;--dim:#59635f;--line:#d9deda;--ink:#141a18;--onink:#fff;--run:#0a6c74;--runbg:#d9eeee;--ok:#1a7a45;--okbg:#dcf1e4;--bad:#b92b20;--badbg:#fbe4e1;--you:#ffd02e;--onyou:#1d1800;--youtext:#7a5a00;--add:#e2f5e8;--del:#fce8e6;--kw:#8a3fa0;--str:#1c6e3c;--num:#a34a00;--com:#66716c;--fn:#0b5c9e;--shadow:0 1px 2px #1420180f,0 8px 24px #14201812;--mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+[data-theme=dark]{color-scheme:dark;--bg:#0e1211;--panel:#171d1b;--sunk:#111615;--text:#e9eeeb;--dim:#9caaa4;--line:#2a3330;--ink:#e9eeeb;--onink:#111615;--run:#58ccd3;--runbg:#12302f;--ok:#63cf90;--okbg:#14301f;--bad:#ff9187;--badbg:#3a1a17;--youtext:#ffd75a;--add:#12301e;--del:#3a1b19;--kw:#d3a0e6;--str:#8bd6a4;--num:#f0ab74;--com:#8b9893;--fn:#82bff2;--shadow:0 1px 2px #0006,0 10px 28px #0005}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/1.5 "Avenir Next",Avenir,"Segoe UI Variable",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}h1,h2,h3,p,ul{margin:0}
+h2{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}h3{font-size:14px;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:border-color .15s,transform .1s}
+.btn:hover{border-color:var(--dim)}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.5;cursor:default}.btn.main{background:var(--ink);color:var(--onink);border-color:var(--ink)}.btn.bare{background:none;border-color:transparent;color:var(--dim)}.btn.bare:hover{color:var(--text);border-color:var(--line)}
+:focus-visible{outline:2px solid var(--run);outline-offset:2px}
+svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dim{color:var(--dim)}.small{font-size:12.5px}.mono{font-family:var(--mono);font-size:12.5px}.num{font-variant-numeric:tabular-nums}.grow{flex:1;min-width:0;overflow-wrap:anywhere}.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.t-ok{color:var(--ok)}.t-bad{color:var(--bad)}.t-run{color:var(--run)}.t-you{color:var(--youtext)}
+header{display:flex;align-items:center;gap:10px;height:58px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+.brand{display:flex;align-items:center;gap:10px;border:0;background:none;padding:4px 6px 4px 0;font-size:16px;font-weight:700;letter-spacing:-.01em;cursor:pointer;margin-right:auto}
+.mark{display:grid;grid-template-columns:repeat(3,6px);gap:3px;padding:7px;border-radius:8px;background:var(--ink)}.mark i{height:14px;border-radius:2px;background:var(--onink)}.mark i:nth-child(2){background:var(--you)}
+.conn{display:flex;align-items:center;gap:7px}.conn:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+#msg{background:var(--badbg);color:var(--bad);padding:9px 20px;font-weight:600}
+#body{flex:1;min-height:0;display:flex}
+/* board */
+#board{flex:1;overflow:auto;padding:30px 28px 40px}.boardhead{margin-bottom:22px;display:grid;gap:4px}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:14px;min-width:0}
+.col{min-width:0}.colhead{display:flex;align-items:center;gap:8px;padding:0 2px 10px;border-bottom:3px solid var(--line);margin-bottom:12px;font-weight:700}.colhead .num{margin-left:auto;color:var(--dim);font-weight:500}
+.col.busy .colhead{border-color:var(--run)}.col.you.busy .colhead{border-color:var(--you)}.col.end.busy .colhead{border-color:var(--ok)}
+.ticket{display:grid;gap:9px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px;margin-bottom:10px;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.ticket:hover{transform:translateY(-2px);border-color:var(--dim)}.ticket b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}.ticket .foot{display:flex;justify-content:space-between;gap:8px}
+.none{border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--dim)}
+.pill{display:inline-flex;align-items:center;gap:7px;width:fit-content;max-width:100%;border-radius:7px;padding:3px 9px;font-size:12.5px;font-weight:600;background:var(--sunk);color:var(--dim)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.run{background:var(--runbg);color:var(--run)}.pill.you{background:var(--you);color:var(--onyou)}.pill svg{width:13px;height:13px}
+.spin{width:12px;height:12px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+/* permission questions */
+#asks:empty{display:none}#asks{flex:none;max-height:58vh;overflow:auto;background:var(--you);color:var(--onyou);padding:16px 28px;display:grid;gap:14px}
+.askcard{max-width:1240px;width:100%;margin:auto;display:grid;gap:10px}.askhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.askhead b{display:block;font-size:17px}.askhead .grow{min-width:min(100%,320px);overflow-wrap:anywhere}
+.askcard pre{margin:0;background:#fffbea;color:#1d1800;border:1px solid #1d180040;border-radius:9px;padding:11px 14px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:26vh;overflow:auto}.askcard pre.old{background:#fbdcd7}.askcard pre.fresh2{background:#d8f2df}
+.askcard .btn{background:#fffbea;border-color:#1d180066;color:#1d1800}.askcard .btn.main{background:#1d1800;color:#fff;border-color:#1d1800}.askcard :focus-visible{outline-color:#1d1800}
+/* job */
+nav{width:262px;flex:none;overflow:auto;border-right:1px solid var(--line);padding:18px 10px}nav h3{padding:0 10px 8px;color:var(--dim);font-size:13px}
+.job{display:grid;gap:5px;width:100%;text-align:left;border:0;border-radius:10px;background:none;padding:10px;cursor:pointer;margin-bottom:2px}.job:hover{background:var(--sunk)}.job[aria-current=true]{background:var(--panel);box-shadow:var(--shadow)}.job b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#job{flex:1;min-width:0;display:flex;flex-direction:column}#scroll{flex:1;overflow:auto;padding:26px 28px 40px}#scroll>*{max-width:1240px;margin-inline:auto}
+.title{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:20px}.title p{margin-top:6px}
+.line{list-style:none;padding:0;margin:0 0 20px;display:flex;gap:4px}
+.line li{flex:1 1 0;min-width:0;transition:flex-grow .4s}.line li.now{flex-grow:1.7}
+.line button{position:relative;overflow:hidden;width:100%;height:100%;min-height:84px;text-align:left;border:1px solid var(--line);background:var(--panel);padding:16px 12px 10px;cursor:pointer;display:grid;align-content:start;gap:3px;border-radius:5px}
+.line li:first-child button{border-radius:14px 5px 5px 14px}.line li:last-child button{border-radius:5px 14px 14px 5px}
+.line button:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--line)}.line button:hover{border-color:var(--dim)}
+.line button[aria-pressed=true]{box-shadow:inset 0 -3px var(--ink)}
+.line .past button:before{background:var(--ok)}.line .you button{background:var(--you);color:var(--onyou);border-color:var(--you)}.line .you button:before{background:repeating-linear-gradient(-45deg,#1d1800 0 8px,transparent 8px 16px)}.line .you .dim{color:inherit}
+.line .bad button:before{background:var(--bad)}.line .run button{background:var(--runbg);border-color:var(--run)}.line .run button:before{background:repeating-linear-gradient(-45deg,var(--run) 0 8px,transparent 8px 16px);background-size:22.63px 100%;animation:belt .7s linear infinite}@keyframes belt{to{background-position-x:22.63px}}
+.line b{font-size:14px;line-height:1.3}.line li:not(.past):not(.now) b{color:var(--dim)}.line .row{display:flex;gap:7px;align-items:center}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}aside{display:grid;gap:14px}aside>div:empty{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.pad{padding:16px}.stack{display:grid;gap:10px}
+.clock{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hot{border-color:var(--run)}.err{border-color:var(--bad)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stats dt{color:var(--dim);font-size:12.5px}.stats dd{margin:0;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}.stats{margin:0}
+.files{list-style:none;padding:0;display:grid;gap:5px}.files li{display:flex;gap:8px;justify-content:space-between}
+.tabs{display:inline-flex;gap:3px;padding:3px;border-radius:11px;background:var(--panel);border:1px solid var(--line);margin-bottom:14px}.tabs button{border:0;background:none;border-radius:8px;padding:6px 15px;font-weight:600;color:var(--dim);cursor:pointer}.tabs button[aria-selected=true]{background:var(--ink);color:var(--onink)}
+.bar{display:flex;align-items:center;gap:10px;min-height:38px;margin-bottom:8px}.bar h3{margin-right:auto}
+.rows>*+*{border-top:1px solid var(--line)}.item,summary{display:flex;align-items:center;gap:11px;padding:10px 15px}.item.live{background:var(--runbg);color:var(--run);font-weight:600}
+.fresh{animation:drop .45s ease-out}@keyframes drop{from{opacity:0;transform:translateY(-8px);background:var(--runbg)}}
+.ic{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:7px;background:var(--sunk);color:var(--dim)}.ic svg{width:13px;height:13px}.ic.ok{background:var(--okbg);color:var(--ok)}.ic.bad{background:var(--badbg);color:var(--bad)}.ic.you{background:var(--you);color:var(--onyou)}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:hover{background:var(--sunk)}summary>.chev{color:var(--dim);transition:transform .15s}details[open]>summary>.chev{transform:rotate(90deg)}
+.log{margin:0;padding:13px 16px;background:var(--sunk);border-top:1px solid var(--line);font:12.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}
+.code{border-top:1px solid var(--line);overflow:auto;font:12.5px/1.65 var(--mono)}.code table{border-collapse:collapse;min-width:100%}.code td{padding:0 14px 0 4px;white-space:pre}.code .n{width:1%;padding:0 9px;text-align:right;color:var(--dim);user-select:none}.code .s{width:1%;padding:0 4px;user-select:none}
+.code .a{background:var(--add)}.code .d{background:var(--del)}.code .h{background:var(--sunk);color:var(--dim)}.kw{color:var(--kw)}.str{color:var(--str)}.nu{color:var(--num)}.com{color:var(--com);font-style:italic}.fn{color:var(--fn)}
+.spec{display:grid;gap:22px;padding:22px 24px;font-size:15px}.spec>div{max-width:72ch}.spec h3{margin-bottom:6px}.spec ul{padding-left:19px}.spec li+li{margin-top:5px}.lead{font-size:18px;line-height:1.45}
+.ask{background:var(--you);color:var(--onyou);border-radius:10px;padding:14px 16px}
+/* decision bar */
+#gate:empty{display:none}#gate{flex:none;background:var(--you);color:var(--onyou);padding:14px 28px}.gate{max-width:1240px;margin:auto;display:flex;gap:14px;align-items:center}.gate b{display:block;font-size:16px}
+.gate textarea{flex:1;min-width:180px;min-height:42px;max-height:140px;resize:vertical;border:1px solid #1d180066;border-radius:9px;background:#fffbea;color:#1d1800;padding:9px 12px}.gate textarea::placeholder{color:#655a30}
+.gate .btn{background:#fffbea;border-color:#1d180066;color:#1d1800}.gate .btn.main{background:#1d1800;color:#fff;border-color:#1d1800}.gate :focus-visible{outline-color:#1d1800}
+.acts{display:flex;gap:10px;justify-content:flex-end}label{display:grid;gap:6px;margin:16px 0;font-weight:600}.field{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--sunk);font-weight:400}
+.copy{display:grid;gap:8px}.copy code{background:var(--sunk);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:12.5px/1.5 var(--mono);overflow-wrap:anywhere}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);width:min(560px,92vw);padding:26px;box-shadow:var(--shadow)}dialog h2{font-size:24px}dialog::backdrop{background:#0a0f0d99}
+#toasts{position:fixed;right:20px;top:72px;display:grid;gap:10px;width:min(330px,90vw);z-index:5}.toast{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);padding:13px 15px;cursor:pointer;animation:drop .3s ease-out}.toast b{display:block}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+@media(max-width:1180px){nav{display:none}.cols{overflow-x:auto;padding-bottom:10px}}
+@media(max-width:940px){.cols2{grid-template-columns:minmax(0,1fr)}aside{order:-1}}
+@media(max-width:700px){header{padding:0 12px;gap:6px}.conn span,.brand span:last-child{display:none}#board,#scroll{padding:20px 14px 30px}.cols{grid-template-columns:minmax(0,1fr)}h2{font-size:24px}
+.line{flex-direction:column}.line button{min-height:0;padding:10px 12px 10px 20px;grid-template-columns:1fr auto;align-items:center}.line button:before{inset:0 auto 0 0;width:6px;height:auto}.line li button,.line li:first-child button,.line li:last-child button{border-radius:8px}
+.gate{flex-wrap:wrap;gap:10px}.gate>div,.gate textarea{flex:1 1 100%}.gate .btn{flex:1}#gate{padding:12px 14px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<header><button class="brand" id="home" aria-label="Software Factory, all tickets"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Software Factory</span></button>
+<span id="conn" class="conn small dim" role="status"><span>Connecting</span></span>
+<button id="theme" class="btn bare" aria-label="Switch between light and dark"></button><button id="new" class="btn main">New ticket</button></header>
+<div id="msg" role="alert" hidden></div>
+<div id="asks" role="region" aria-label="Permission questions" aria-live="polite"></div>
+<div id="body">
+<main id="board" hidden></main>
+<nav id="jobs" aria-label="Tickets" hidden></nav>
+<main id="job" hidden><div id="scroll"><div id="top"></div><div id="flow"></div>
+<div class="cols2"><div><div id="tabs"></div><div id="pane"></div></div><aside><div id="now"></div><div id="checks"></div><div id="facts"></div></aside></div></div><div id="gate"></div></main>
+</div>
+<div id="toasts" role="status"></div>
+<dialog id="dlg" aria-labelledby="dlgt"><form id="form">
+<h2 id="dlgt">New ticket</h2>
+<label>Repo<select id="repo" class="field" required></select></label>
+<label>What should be built?<input id="title" class="field" required minlength="3" maxlength="200" placeholder="Add GET /users that lists all users"></label>
+<label>Details<textarea id="body-in" class="field" rows="5" maxlength="50000" placeholder="Inputs, outputs, rules, examples. More detail gives a better result."></textarea></label>
+<p id="formmsg" class="t-bad"></p>
+<div class="acts"><button type="button" id="close" class="btn">Close</button><button class="btn main">Create ticket</button></div>
+</form></dialog>
+<script nonce="__NONCE__">
+"use strict";
+const $ = id => document.getElementById(id);
+if (location.hash.startsWith("#token=")) { sessionStorage.token = location.hash.slice(7); history.replaceState(null, "", "/"); }
+
+// Job text is untrusted, so everything is added as text and never as HTML.
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) k.includes("-") || k === "role" ? n.setAttribute(k, v) : n[k] = v;
+  n.append(...kids.flat().filter(k => k != null && k !== false));
+  return n;
+}
+const PATHS = {ok: "M3.5 8.5l3 3 6-7", bad: "M4.5 4.5l7 7M11.5 4.5l-7 7", you: "M8 8a2.6 2.6 0 1 0 0-5.200a2.6 2.6 0 0 0 0 5.200M3 13.500c.6-2.400 2.500-3.500 5-3.500s4.400 1.100 5 3.500", file: "M4 2.500h5l3 3v8H4zM9 2.500v3h3", note: "M3 4h10v7H7l-3 2.500V11H3z", go: "M6 3.500l4.500 4.500L6 12.500",
+  light: "M8 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M8 1.500v1M8 13.500v1M1.500 8h1M13.500 8h1M3.400 3.400l.7.7M11.900 11.900l.7.7M12.600 3.400l-.7.7M4.100 11.900l-.7.7", dark: "M13 9.500A5.500 5.500 0 0 1 6.500 3a5.500 5.500 0 1 0 6.500 6.500", wait: "M8 4.500V8l2.500 1.500M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12"};
+function svg(name, cls) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path");
+  s.setAttribute("viewBox", "0 0 16 16"); s.setAttribute("aria-hidden", "true"); if (cls) s.setAttribute("class", cls);
+  p.setAttribute("d", PATHS[name]); s.append(p); return s;
+}
+async function api(path, body) {
+  const r = await fetch(path, {method: body === undefined ? "GET" : "POST",
+    headers: {Authorization: "Bearer " + (sessionStorage.token || ""), "Content-Type": "application/json"},
+    body: body === undefined ? undefined : JSON.stringify(body)});
+  if (r.status === 401 || r.status === 403) throw Error("This page has expired. Run `make ui` again and use the page it opens.");
+  const text = await r.text();
+  const data = (r.headers.get("content-type") || "").includes("json") ? JSON.parse(text) : text;
+  if (!r.ok) throw Error(typeof data.detail === "string" ? data.detail : "Something went wrong (" + r.status + ")");
+  return data;
+}
+// Redraw a part only when its data changed, so typing, scrolling and focus survive updates.
+const drawn = {};
+function put(id, data, make) {
+  const key = JSON.stringify(data);
+  if (drawn[id] === key) return;
+  drawn[id] = key;
+  const had = $(id).contains(document.activeElement) && document.activeElement.dataset.k;
+  $(id).replaceChildren(...[make()].flat().filter(Boolean));
+  if (had) $(id).querySelector('[data-k="' + CSS.escape(had) + '"]')?.focus({preventScroll: true});
+}
+const date = s => new Date(/Z|[+-]\d\d:\d\d$/.test(s) ? s : s + "Z");
+const clock = s => date(s).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+const took = s => s < 10 && s % 1 ? s.toFixed(1) + "s" : s < 60 ? Math.floor(s) + "s" : s < 3600 ? Math.floor(s / 60) + "m " + Math.floor(s % 60) + "s" : Math.floor(s / 3600) + "h " + Math.floor(s % 3600 / 60) + "m";
+const ago = s => { const d = (Date.now() - date(s)) / 1000; return d < 60 ? "just now" : d < 3600 ? Math.floor(d / 60) + " min ago" : d < 86400 ? Math.floor(d / 3600) + " h ago" : date(s).toLocaleDateString(); };
+const GATE = ["spec_review", "merge_review"], OVER = ["done", "failed", "cancelled"];
+const FLOW = [["spec", "Write spec"], ["spec_review", "Approve spec"], ["build", "Build and check"], ["merge_review", "Approve code"], ["merge", "Merge"], ["done", "Done"]];
+const PARTS = ["top", "flow", "now", "checks", "facts", "tabs", "pane", "gate"];
+let jobs = [], live = [], selected = sessionStorage.job || null, tab = "activity", tabFor = "", step = null, showAll = false, busy = false, notice = "";
+const toggled = new Map(), known = new Map(), diffs = {}; // folds the user moved; last seen status; finished diffs
+let freshAfter = Infinity, asks = []; // asks: what Claude waits to be allowed to do
+
+function state(j) { // [tone, label]
+  if (j.status === "done") return ["ok", "Merged"];
+  if (j.status === "failed") return ["bad", "Failed"];
+  if (j.status === "cancelled") return ["", "Cancelled"];
+  if (j.status === "spec_review") return ["you", "Approve the spec"];
+  if (j.status === "merge_review") return ["you", "Approve the code"];
+  if (asks.some(p => p.job_id === j.id)) return ["you", "Needs your permission"];
+  if (live.includes(j.id)) return ["run", j.activity || "Starting"];
+  return ["idle", j.status === "merge" ? "Waiting to merge" : "Waiting for Claude"];
+}
+const pill = ([tone, label]) => el("span", {className: "pill " + tone}, tone === "run" ? el("span", {className: "spin"}) : PATHS[tone === "idle" ? "wait" : tone] ? svg(tone === "idle" ? "wait" : tone) : null, el("span", {className: "grow"}, label));
+const timer = (at, cls) => el("span", {className: "num timer " + (cls || ""), "data-at": at});
+function tick() {
+  for (const t of document.querySelectorAll(".timer")) t.textContent = took(Math.max(0, Math.floor((Date.now() - date(t.dataset.at)) / 1000)));
+  for (const h of document.querySelectorAll("[data-late]")) h.hidden = Date.now() - date(h.dataset.late) < 9e4;
+}
+function choose(id) {
+  if (id === selected) return;
+  selected = id; step = null; showAll = false; freshAfter = Infinity;
+  id ? sessionStorage.job = id : sessionStorage.removeItem("job");
+  for (const p of PARTS) put(p, 0, () => []); // never leave another job's buttons on screen
+  $("scroll").scrollTop = 0;
+  refresh();
+}
+
+// ---- permission questions from Claude Code
+function drawAsks() {
+  put("asks", asks.map(p => p.id), () => asks.map(p => {
+    const rest = {...p.input}, take = k => { const v = rest[k]; delete rest[k]; return v == null ? "" : String(v); };
+    const job = jobs.find(j => j.id === p.job_id), body = [];
+    let what = "use " + p.tool.replace(/^mcp__/, "").replaceAll("__", ": ");
+    if (p.tool === "Bash") { what = "run this command"; body.push(el("pre", {}, take("command"))); const why = take("description"); if (why) body.push(el("div", {className: "small"}, "Claude says: " + why)); }
+    else if (p.tool === "Write") { what = "write this file"; body.push(el("pre", {}, take("file_path")), el("pre", {className: "fresh2"}, take("content"))); }
+    else if (p.tool === "Edit") { what = "edit this file"; body.push(el("pre", {}, take("file_path")), el("pre", {className: "old"}, take("old_string")), el("pre", {className: "fresh2"}, take("new_string"))); }
+    if (Object.keys(rest).length) body.push(el("pre", {}, JSON.stringify(rest, null, 2))); // never hide part of the request
+    const send = (allow, all) => act("/permissions/" + p.id, {allow, all_edits: !!all});
+    const buttons = [el("button", {className: "btn", onclick: () => send(false)}, "Deny"),
+      p.job_edit && el("button", {className: "btn", onclick: () => send(true, true)}, "Allow all file edits in this job"),
+      el("button", {className: "btn main", onclick: () => send(true)}, "Allow once")].filter(Boolean);
+    buttons.forEach(b => b.disabled = true); // so a click meant for something else cannot land here
+    setTimeout(() => buttons.forEach(b => b.disabled = false), 700);
+    return el("section", {className: "askcard"}, el("div", {className: "askhead"}, el("div", {className: "grow"}, el("b", {}, "Claude wants to " + what), el("span", {className: "small"}, "For " + (job ? job.title : p.job_id) + ", in " + p.cwd)), buttons), body);
+  }));
+}
+
+// ---- board: every ticket at its station
+const COLS = [["Writing spec", ["spec"], ""], ["Approve spec", ["spec_review"], "you"], ["Building", ["build"], ""], ["Approve code", ["merge_review"], "you"], ["Merged", ["merge", "done", "cancelled"], "end"]];
+function drawBoard() {
+  put("board", [jobs.map(j => [j.id, j.title, state(j), j.activity_at, j.attempt, ago(j.updated_at)])], () => {
+    const need = jobs.filter(j => state(j)[0] === "you").length, on = live.length, failed = jobs.filter(j => j.status === "failed").length;
+    const line = !jobs.length ? "Create a ticket and watch it move down the line." : [need ? need + (need === 1 ? " ticket needs" : " tickets need") + " your decision" : "Nothing needs your decision", on ? on + " running now" : "nothing running", failed && failed + " failed"].filter(Boolean).join(", ") + ".";
+    return [el("div", {className: "boardhead"}, el("h2", {}, "The line"), el("p", {className: "dim"}, line)),
+      el("div", {className: "cols"}, COLS.map(([name, at, kind]) => {
+        const mine = jobs.filter(j => at.includes(j.status === "failed" ? j.failed_stage : j.status)), shown = mine.slice(0, 12);
+        return el("section", {className: "col " + kind + (mine.length ? " busy" : ""), "aria-label": name}, el("div", {className: "colhead"}, name, el("span", {className: "num"}, String(mine.length))),
+          shown.length ? shown.map(j => el("button", {className: "ticket", "data-k": j.id, onclick: () => choose(j.id)}, el("b", {}, j.title), pill(state(j)),
+            el("span", {className: "foot small dim"}, el("span", {}, j.repo), state(j)[0] === "run" && j.activity_at ? timer(j.activity_at) : el("span", {}, ago(j.updated_at))))) : el("div", {className: "none small"}, "Empty"));
+      }))];
+  });
+}
+function drawJobs() {
+  put("jobs", [selected, jobs.map(j => [j.id, j.title, state(j)])], () => [el("h3", {}, "Tickets"), ...jobs.map(j =>
+    el("button", {className: "job", "data-k": j.id, "aria-current": j.id === selected, onclick: () => choose(j.id)}, el("b", {title: j.title}, j.title), pill(state(j))))]);
+}
+
+// ---- one job
+const nowStep = j => j.status === "failed" ? j.failed_stage : j.status;
+function byStep(events) { // sort the history into the six steps by replaying it
+  const out = Object.fromEntries(FLOW.map(([k]) => [k, []]));
+  let at = "spec";
+  for (const e of events) {
+    out[at].push(e);
+    if (e.kind === "spec" && e.ok) at = "spec_review";
+    else if (e.kind === "ready") at = "merge_review";
+    else if (e.kind === "approved") at = at === "spec_review" ? "build" : "merge";
+    else if (e.kind === "changes_requested") at = at === "spec_review" ? "spec" : "build";
+    else if (e.kind === "merge_blocked") at = "merge_review";
+    else if (e.kind === "merged") { at = "done"; out.done.push(e); }
+  }
+  return out;
+}
+function drawFlow(j, events, again) {
+  const at = FLOW.findIndex(s => s[0] === nowStep(j)), steps = byStep(events), st = state(j);
+  put("flow", [j.id, at, st, events.length, step, j.activity_at], () => el("ol", {className: "line"}, FLOW.map(([key, name], i) => {
+    const past = i < at || j.status === "done", now = i === at && !past, last = steps[key].at(-1);
+    const sub = past && last ? clock(last.created_at) : !now ? "" : st[0] === "run" ? st[1] : st[0] === "you" ? (GATE.includes(j.status) ? "Your turn" : st[1]) : st[0] === "bad" ? "Failed" : "Waiting";
+    const li = el("li", {className: past ? "past" : now ? "now " + st[0] : ""}, el("button", {"data-k": key, title: "Show what happened in this step", "aria-pressed": (step || nowStep(j)) === key, onclick: () => { step = key; showAll = false; tab = "activity"; again(); }},
+      el("b", {}, name), el("span", {className: "small dim num"}, sub, now && key === "build" && j.attempt > 1 ? ", attempt " + j.attempt : "")));
+    if (now) li.setAttribute("aria-current", "step");
+    return li;
+  })));
+}
+async function act(path, body) {
+  if (busy) return;
+  busy = true; notice = "";
+  document.querySelectorAll("#job .btn, #asks .btn").forEach(b => b.disabled = true);
+  try { await api(path, body); } catch (e) { notice = e.message; }
+  busy = false; for (const k in drawn) delete drawn[k];
+  refresh();
+}
+const plusMinus = (a, d) => el("span", {className: "small num"}, el("span", {className: "t-ok"}, "+" + a), " ", el("span", {className: "t-bad"}, "−" + d));
+function drawNow(j, files) {
+  const url = "/jobs/" + j.id, [tone, label] = state(j);
+  put("now", [j.id, j.status, tone, label, j.activity_at, j.error, files], () => {
+    if (j.status === "failed") return el("section", {className: "card pad stack err"}, el("h3", {className: "t-bad"}, "This job failed"), el("p", {className: "pre mono"}, j.error || "Unknown error"), el("button", {className: "btn main", onclick: () => act(url + "/retry", {})}, "Try again"));
+    if (tone === "run") return el("section", {className: "card pad stack hot"}, el("div", {className: "t-run"}, el("h3", {}, label)), j.activity_at && timer(j.activity_at, "clock"),
+      label === "Claude: writing the code" && !files.length && el("p", {className: "small", hidden: true, "data-late": j.activity_at}, "No files changed yet. Look at your Claude Code window: it may be waiting for your permission to edit files."),
+      files.length ? el("ul", {className: "files"}, files.map(f => el("li", {}, el("span", {className: "mono grow"}, f.path), f.added == null ? el("span", {className: "small dim"}, "binary") : plusMinus(f.added, f.removed)))) : null);
+    if (tone === "idle" && j.status !== "merge") {
+      const say = "Continue software factory job " + j.id, b = el("button", {className: "btn main"}, "Copy message");
+      b.onclick = async () => { try { await navigator.clipboard.writeText(say); b.textContent = "Copied"; } catch { b.textContent = "Select the text and copy it"; } };
+      return el("section", {className: "card pad copy"}, el("h3", {}, "Nothing is running"), el("p", {}, "This step needs Claude. Open Claude Code in the software-factory folder and send:"), el("code", {}, say), b);
+    }
+    return null;
+  });
+}
+function drawGate(j) {
+  // updated_at moves with every heartbeat, so it only counts while the job waits for a human
+  const on = GATE.includes(j.status), url = "/jobs/" + j.id;
+  put("gate", [j.id, on && j.status, on && j.updated_at, on && j.error], () => {
+    if (!on) return [];
+    const code = j.status === "merge_review", note = el("textarea", {rows: 1, "data-k": "note", placeholder: "Want something different? Say what to change", "aria-label": "What should change?"});
+    return el("div", {className: "gate"}, el("div", {}, el("b", {}, code ? "Merge this code?" : "Build this spec?"), el("span", {className: "small pre"}, j.error ? "Last merge was blocked: " + j.error : code ? "Checks and review passed" : "Claude starts when you approve")), note,
+      el("button", {className: "btn", onclick: () => note.value.trim() ? act(url + "/changes", {feedback: note.value.trim(), seen: j.updated_at}) : note.focus()}, "Ask for changes"),
+      el("button", {className: "btn main", onclick: () => act(url + "/approve", {seen: j.updated_at})}, code ? "Approve and merge" : "Approve spec"));
+  });
+}
+function fold(key, open, head, body, cls) { // a log or file that stays as the user left it
+  const d = el("details", {open: toggled.get(key) ?? open, className: cls || ""}, el("summary", {"data-k": key}, head, svg("go", "chev")), body);
+  d.ontoggle = () => { if (d.open !== (toggled.get(key) ?? open)) toggled.set(key, d.open); };
+  return d;
+}
+const ic = (name, tone) => el("span", {className: "ic " + (tone || "")}, svg(name));
+function drawChecks(j, events) {
+  const start = events.findLastIndex(e => e.kind === "build"), run = start < 0 ? [] : events.slice(start), latest = new Map();
+  for (const e of run) if (e.kind.startsWith("check:")) latest.set(e.kind.slice(6), e);
+  const verdict = run.findLast(e => e.kind === "verdict"), review = run.findLast(e => e.kind === "review"), rows = [...latest];
+  if (verdict || review) rows.push(["AI review", {...(verdict || review), duration_s: review ? review.duration_s : 0}]);
+  put("checks", [j.id, rows.map(r => r[1].id)], () => rows.length ? el("section", {className: "card rows"}, el("div", {className: "item"}, el("h3", {className: "grow"}, "Checks"), el("span", {className: "small num dim"}, rows.filter(r => r[1].ok).length + " of " + rows.length + " passed")),
+    rows.map(([name, e]) => fold("c" + e.id, false, [ic(e.ok ? "ok" : "bad", e.ok ? "ok" : "bad"), el("span", {className: "grow"}, name, el("span", {className: "small " + (e.ok ? "dim" : "t-bad")}, e.ok ? "" : " failed")), el("span", {className: "small dim num"}, took(e.duration_s))], el("pre", {className: "log"}, e.detail || "No output")))) : []);
+}
+function drawFacts(j, events, files) {
+  const add = files.reduce((n, f) => n + f.add, 0), del = files.reduce((n, f) => n + f.del, 0), first = events[0], end = events.findLast(e => e.kind === "merged");
+  put("facts", [j.id, j.attempt, files.length, add, del, j.status, events.length && end?.id], () => el("section", {className: "card pad"}, el("dl", {className: "stats"},
+    [["Files changed", String(files.length)], ["Lines", files.length ? el("span", {}, el("span", {className: "t-ok"}, "+" + add), " ", el("span", {className: "t-bad"}, "−" + del)) : "0"], ["Build attempts", String(j.attempt)],
+      [end ? "Ticket to merge" : "Open for", !first ? "" : end ? took(Math.floor((date(end.created_at) - date(first.created_at)) / 1000)) : j.status === "cancelled" ? "Closed" : timer(first.created_at)]].map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))))));
+}
+const NAME = {submitted: "Ticket created", spec: "Claude wrote the spec", build: "Claude wrote the code", review: "Claude reviewed the code", ready: "Code ready for approval", approved: "You approved",
+  changes_requested: "You asked for changes", merged: "Merged", merge_blocked: "Merge blocked", retried: "Tried again", failed: "Failed", crashed: "Worker crashed", cancel_requested: "Cancel requested", cancelled: "Cancelled", permission: "Permission"};
+const title = e => e.kind === "permission" ? (e.ok ? "You allowed " : "You denied ") + (e.detail.startsWith("Allowed all") ? "all file edits in this job" : e.detail.split("\n")[0].split(" ").pop()) : e.kind.startsWith("check:") ? "Check: " + e.kind.slice(6) : e.kind === "verdict" ? (e.ok ? "Review passed" : "Review found problems") : NAME[e.kind] || e.kind;
+function activity(j, events, again) {
+  const key = step || nowStep(j), name = (FLOW.find(f => f[0] === key) || ["", "Activity"])[1], [tone, label] = state(j);
+  const mine = showAll ? events : byStep(events)[key] || [], running = tone === "run" && (showAll || key === j.status);
+  const time = e => el("time", {className: "small dim num hide-s", title: date(e.created_at).toLocaleString()}, date(e.created_at).toLocaleTimeString());
+  const rows = mine.slice().reverse().map(e => {
+    const fresh = e.id > freshAfter ? " fresh" : "", you = ["approved", "changes_requested", "submitted", "permission"].includes(e.kind);
+    if (e.kind === "file" || e.kind === "note") return el("div", {className: "item" + fresh}, ic(e.kind), el("span", {className: "grow" + (e.kind === "file" ? " mono" : "")}, e.detail), time(e));
+    return fold("e" + e.id, !e.ok, [you ? ic("you", "you") : ic(e.ok ? "ok" : "bad", e.ok ? "ok" : "bad"), el("span", {className: "grow"}, title(e)), e.duration_s ? el("span", {className: "small dim num"}, took(e.duration_s)) : null, time(e)], el("pre", {className: "log"}, e.detail || "No details"), fresh);
+  });
+  if (running) rows.unshift(el("div", {className: "item live"}, el("span", {className: "spin"}), el("span", {className: "grow"}, label), j.activity_at && timer(j.activity_at, "small")));
+  const empty = tone === "idle" && key === j.status ? "Nothing is running in this step yet." : GATE.includes(key) && key === j.status ? "Waiting for your decision." : "Nothing has happened in this step yet.";
+  return [el("div", {className: "bar"}, el("h3", {}, showAll ? "All steps" : name), el("button", {className: "btn bare", "data-k": "all", onclick: () => { showAll = !showAll; again(); }}, showAll ? "Show one step" : "Show all steps")),
+    el("div", {className: "card rows"}, rows.length ? rows : el("div", {className: "item dim"}, empty))];
+}
+function parse(diff) {
+  const files = [];
+  let f, a = 0, b = 0, body = false;
+  if (diff) for (const l of diff.replace(/\n$/, "").split("\n")) {
+    if (l.startsWith("diff --git ")) { files.push(f = {name: l.slice(11).replace(/^a\/.* b\//, ""), add: 0, del: 0, rows: []}); body = false; continue; }
+    if (!f) continue;
+    const h = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)/.exec(l);
+    if (h) { a = +h[1]; b = +h[2]; if (body) f.rows.push(["h", "", "", "", h[3].trim() || "…"]); body = true; }
+    else if (!body) { if (/^(deleted file|rename|Binary)/.test(l)) f.rows.push(["h", "", "", "", l]); }
+    else if (l[0] === "+") { f.add++; f.rows.push(["a", "", b++, "+", l.slice(1)]); }
+    else if (l[0] === "-") { f.del++; f.rows.push(["d", a++, "", "−", l.slice(1)]); }
+    else if (l[0] === "\\") f.rows.push(["h", "", "", "", l]);
+    else f.rows.push(["", a++, b++, "", l.slice(1)]);
+  }
+  return files;
+}
+const WORDS = "False|None|True|and|as|assert|async|await|break|case|catch|class|const|continue|def|del|elif|else|except|export|extends|finally|for|from|function|if|import|in|interface|is|lambda|let|new|not|null|or|pass|raise|return|self|static|this|throw|true|false|try|type|undefined|var|while|with|yield";
+const token = com => new RegExp("(" + com + ")|(\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'|`[^`]*`)|\\b(" + WORDS + ")\\b|\\b(\\d[\\d_.]*)\\b|([A-Za-z_]\\w*)(?=\\()", "g");
+const HASH = token("#.*"), SLASH = token("\\/\\/.*|\\/\\*.*?\\*\\/");
+function paint(text, file) {
+  const kind = /\.(py|toml|ya?ml|sh|rb)$/.test(file) ? HASH : /\.(m?[jt]sx?|go|rs|java|c|cpp|cs|css|swift|kt|json)$/.test(file) ? SLASH : null;
+  if (!kind || text.length > 1000) return [text];
+  const out = [];
+  let i = 0;
+  for (const m of text.matchAll(kind)) {
+    if (m.index > i) out.push(text.slice(i, m.index));
+    out.push(el("span", {className: m[1] ? "com" : m[2] ? "str" : m[3] ? "kw" : m[4] ? "nu" : "fn"}, m[0]));
+    i = m.index + m[0].length;
+  }
+  out.push(text.slice(i));
+  return out;
+}
+function codeView(j, files, unfinished) {
+  if (!files.length) return el("div", {className: "card pad dim"}, "No code yet. It appears here as soon as Claude starts writing.");
+  const cell = (c, t) => el("td", {className: c}, String(t));
+  const table = f => el("table", {}, el("tbody", {}, f.rows.map(([c, x, y, sign, t]) => el("tr", {className: c}, cell("n", x), cell("n", y), cell("s", sign), el("td", {}, c === "h" ? t : paint(t, f.name))))));
+  return [unfinished && el("div", {className: "bar"}, el("span", {className: "pill run"}, el("span", {className: "spin"}), "Being written now, not checked or approved yet")),
+    el("div", {className: "stack"}, files.map(f => el("div", {className: "card"}, fold(j.id + f.name, f.rows.length < 600, [ic("file"), el("span", {className: "grow mono"}, f.name), plusMinus(f.add, f.del)],
+      el("div", {className: "code", tabIndex: 0, role: "region", "aria-label": f.name}, table(f))))))];
+}
+function specView(j) {
+  const s = j.spec, part = (name, items, cls) => items && items.length ? el("div", {className: cls || ""}, el("h3", {}, name), el("ul", {}, items.map(i => el("li", {}, i)))) : null;
+  return el("div", {className: "card spec"}, s ? [el("p", {className: "lead"}, s.summary), part("Questions Claude had, and what it assumed", s.open_questions, j.status === "spec_review" ? "ask" : ""), part("Requirements", s.requirements), part("How we know it works", s.acceptance_criteria), part("Not included", s.out_of_scope)]
+    : el("p", {className: "dim"}, "Claude has not written the spec yet."), el("div", {}, el("h3", {}, "Your ticket"), el("p", {className: "pre"}, j.title + (j.body ? "\n\n" + j.body : ""))));
+}
+function drawTabs(j, events, diff, files, unfinished) {
+  const again = () => { drawTabs(j, events, diff, files, unfinished); };
+  if (tabFor !== j.id + j.status) { tabFor = j.id + j.status; step = null; tab = {spec_review: "spec", merge_review: "code"}[j.status] || "activity"; }
+  drawFlow(j, events, again);
+  put("tabs", [j.id, tab, files.length], () => el("div", {className: "tabs", role: "tablist"}, [["activity", "Activity"], ["code", files.length ? "Code (" + files.length + ")" : "Code"], ["spec", "Spec"]].map(([k, n]) =>
+    el("button", {role: "tab", "data-k": k, "aria-selected": tab === k, "aria-controls": "pane", onclick: () => { tab = k; again(); }}, n))));
+  put("pane", [j.id, tab, ...(tab === "activity" ? [events.length, step, showAll, j.status, state(j), j.activity_at] : tab === "code" ? [diff, unfinished] : [j.spec, j.body, j.status])], () =>
+    tab === "activity" ? activity(j, events, again) : tab === "code" ? codeView(j, files, unfinished) : specView(j));
+}
+
+// ---- alerts and the update loop
+function alerts() {
+  for (const j of jobs) {
+    const before = known.get(j.id);
+    known.set(j.id, j.status);
+    if (!before || before === j.status || !["spec_review", "merge_review", "done", "failed"].includes(j.status)) continue;
+    const [tone, label] = state(j), t = el("button", {className: "toast", onclick: () => { t.remove(); choose(j.id); }}, ic(tone, tone), el("span", {className: "grow"}, el("b", {}, tone === "you" ? "Your turn: " + label.toLowerCase() : label), el("span", {className: "dim small"}, j.title)));
+    $("toasts").append(t); setTimeout(() => t.remove(), 7000);
+  }
+  const n = jobs.filter(j => GATE.includes(j.status)).length + asks.length;
+  document.title = (n ? "(" + n + ") " : "") + "Software Factory";
+}
+async function refresh() {
+  if (busy) return;
+  try {
+    [jobs, live, asks] = await Promise.all([api("/jobs"), api("/live"), api("/permissions")]);
+    alerts(); drawAsks();
+    const j = jobs.find(x => x.id === selected);
+    if (!j) selected = null;
+    $("board").hidden = !!j; $("jobs").hidden = $("job").hidden = !j;
+    if (!j) drawBoard();
+    else {
+      drawJobs();
+      const url = "/jobs/" + j.id, dk = j.id + j.base_sha + j.head_sha, building = j.status === "build" && live.includes(j.id);
+      const [events, files, diff] = await Promise.all([api(url + "/events"), building ? api(url + "/files") : [],
+        building ? api(url + "/live-diff") : j.head_sha && j.base_sha ? diffs[dk] ?? api(url + "/diff") : ""]);
+      if (j.head_sha && !building) diffs[dk] = diff;
+      if (j.id !== selected || busy) return;
+      const parsed = parse(diff);
+      put("top", [j.id, OVER.includes(j.status)], () => el("div", {className: "title"}, el("div", {}, el("h2", {}, j.title), el("p", {className: "dim"}, j.repo + " into " + j.base_branch + ", job ", el("span", {className: "mono"}, j.id))),
+        !["done", "cancelled"].includes(j.status) && el("button", {className: "btn bare", onclick: () => confirm("Cancel this job for good?") && act(url + "/cancel", {})}, "Cancel job")));
+      drawNow(j, files); drawChecks(j, events); drawFacts(j, events, parsed); drawTabs(j, events, diff, parsed, building); drawGate(j);
+      freshAfter = events.length ? events.at(-1).id : 0;
+    }
+    tick();
+    conn("Live", "t-ok"); show(notice);
+  } catch (e) {
+    conn("Disconnected", "t-bad");
+    show(e instanceof TypeError ? "The factory is not running. Start it with `make ui`." : e.message);
+  }
+}
+function conn(text, tone) { if ($("conn").textContent !== text) { $("conn").replaceChildren(el("span", {}, text)); $("conn").className = "conn small " + tone; } }
+function show(text) { if ($("msg").textContent !== text) $("msg").textContent = text; $("msg").hidden = !text; }
+const theme = t => { document.documentElement.dataset.theme = t; $("theme").replaceChildren(svg(t === "dark" ? "light" : "dark")); };
+theme(document.documentElement.dataset.theme);
+$("theme").onclick = () => theme(localStorage.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+$("home").onclick = () => choose(null);
+$("new").onclick = async () => {
+  try { $("repo").replaceChildren(...(await api("/repos")).map(r => el("option", {}, r))); $("formmsg").textContent = ""; $("dlg").showModal(); $("title").focus(); }
+  catch (e) { show(e.message); }
+};
+$("close").onclick = () => $("dlg").close();
+$("form").onsubmit = async ev => {
+  ev.preventDefault();
+  try { const made = await api("/jobs", {repo: $("repo").value, title: $("title").value, body: $("body-in").value}); $("form").reset(); $("dlg").close(); choose(made.id); }
+  catch (e) { $("formmsg").textContent = e.message; }
+};
+(async function loop() { await refresh(); setTimeout(loop, 1500); })();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>

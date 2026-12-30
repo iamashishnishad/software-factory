@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && uv run --no-sync factory permission-hook",
+            "timeout": 3600,
+            "statusMessage": "Waiting for your answer on the Software Factory page"
+          }
+        ]
+      }
+    ]
+  }
+}

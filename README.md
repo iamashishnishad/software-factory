@@ -1,0 +1,114 @@
+# Software Factory
+
+Give it a ticket. AI agents write the spec, code and tests. You approve twice. It merges into your **local git repo**. No GitHub needed.
+
+```
+ticket -> baseline checks -> spec -> YOU APPROVE -> build -> checks -> AI review -> YOU APPROVE -> merge
+                                                      ^---- fix loop, max 3 ----'
+```
+
+## Quick start
+
+Works on macOS, Linux, or Windows with WSL2. You need Docker (running), [uv](https://docs.astral.sh/uv/), git, make, and [Claude Code](https://code.claude.com/docs) with a Claude subscription (Pro is enough). No API key.
+
+In a copy of this repository:
+
+```bash
+make setup     # packages, Postgres, tables, sandbox image
+make demo      # small FastAPI repo to try it on
+make ui        # opens the web page; leave this running
+```
+
+Open Claude Code in this folder and approve the `software-factory` server and the project's hook (`/mcp` shows the server's status). Then ask:
+
+> Use the software factory to add GET /version to demo-api
+
+Claude writes a spec and stops. Read and approve it on the web page, then tell Claude to continue. It builds the code, runs the checks and stops again. Approve once more to merge.
+
+On the page you can watch each step live: notes, files as they change, checks. While a job is running, Claude's permission questions appear there too, with Allow and Deny (the hook is in `.claude/settings.json`). If the page is closed, Claude asks in its own window as usual. Claude has no approve tool, on purpose.
+
+**macOS:** if Docker says "operation not permitted", it cannot read your Documents, Desktop or Downloads folder. Put this in `.env`, with your own full path: `FACTORY_WORK_ROOT=/Users/YOU/.software-factory/work`
+
+Good to know:
+
+- Do not run `make worker` at the same time: it would take jobs and use the API key.
+- One session works on one job at a time. Closing it gives the job back; unsubmitted edits are lost.
+- **Less isolated than the API key route:** Claude edits `var/work/JOB/tree` on your computer, under Claude Code's own permissions, not in a container. Checks still run in the sandbox.
+- Dollar limits do not apply; usage counts toward your Claude plan.
+
+## Use it with an API key instead
+
+A worker runs the AI steps in containers, paid through an [Anthropic Console](https://platform.claude.com) API key.
+
+```bash
+cp .env.example .env      # fill in ANTHROPIC_API_KEY
+make setup && make demo
+make worker               # leave this running
+```
+
+In a second terminal, use `make ui` or these commands:
+
+```bash
+uv run factory submit demo-api "Add GET /version" -b "Return the app version as JSON"
+uv run factory list
+uv run factory show JOB        # read the spec
+uv run factory approve JOB     # start the build
+uv run factory diff JOB        # read the code
+uv run factory approve JOB     # merge into main
+```
+
+Other commands: `changes JOB "feedback"`, `cancel JOB`, `retry JOB --add-budget 2`, `show JOB --full` (logs).
+HTTP API: set `FACTORY_API_TOKEN` in `.env`, run `make api`, then open http://127.0.0.1:8000/docs.
+
+## Add your own repo
+
+1. Put a git clone in `var/repos/` (or change `FACTORY_REPOS_ROOT`).
+2. Commit a `factory.toml` on your base branch. Copy `examples/demo-api/factory.toml`.
+3. Checks run **offline**. Add the packages your repo needs to `sandbox/Dockerfile`, or build your own image and name it in `factory.toml`.
+
+Better tests in your repo mean better results. The factory can only catch what the checks and the review can see.
+
+## Safety
+
+| Risk | Protection |
+|---|---|
+| Bad code reaches main | Two human approvals, your checks, a separate AI reviewer, fast-forward only |
+| Agent harms your computer | API key route: throwaway container: no root powers, read-only system, limits on CPU, memory and time. Claude Code route: its own permission questions |
+| Agent weakens the checks | `factory.toml` is read from your base branch, and changing it fails the attempt |
+| Agent plants git hooks | Git data is kept outside the container; any new `.git` stops the job |
+| Cost runs away | Limit per step, per job and per number of attempts |
+| Worker crashes | Another worker picks the job up when its lease runs out; an old worker cannot overwrite it |
+
+Known limits:
+
+- **With an API key, the agent container has internet access and your key**, because it must call the AI. A malicious ticket or repo could try to leak them. Use a separate key with a low spend limit, keep secrets out of the repo, and only use repos and tickets you trust. Checks have no network and no key.
+- Costs are Claude Code's own estimates and one step can go slightly over its limit.
+- Agents run without the repo's Claude hooks, MCP servers and skills.
+- It runs on one computer for one user. The API listens on 127.0.0.1 only.
+
+## Code map
+
+| File | Job |
+|---|---|
+| `factory/pipeline.py` | The stages and the fix loop. Start here |
+| `factory/agent.py` | Prompts and the Claude Code call |
+| `factory/sandbox.py` | Docker isolation |
+| `factory/gitops.py` | Workspaces, diff, merge |
+| `factory/store.py` | Job states, leases, audit log |
+| `factory/worker.py` | Worker loop, heartbeat, crash handling |
+| `factory/mcp_server.py`, `handoff.py` | Claude Code as the AI worker, over MCP |
+| `factory/ui.html`, `watch.py` | The web page, and the live file tracking behind it |
+| `factory/permission.py` | Shows Claude's permission questions on the web page |
+| `factory/service.py`, `cli.py`, `api.py` | Ways to use it |
+
+Postgres is also the job queue, so there is no Redis to run.
+
+`make check` runs lint, types and tests. To test on Postgres, set `TEST_DATABASE_URL` to an **empty** database, because the tests drop its tables.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)
