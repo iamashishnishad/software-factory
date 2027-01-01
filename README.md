@@ -13,13 +13,15 @@ Give it a ticket. AI agents write the spec, code and tests. You approve twice. I
 
 Works on macOS, Linux, or Windows with WSL2. You need Docker (running), [uv](https://docs.astral.sh/uv/), git, make, and [Claude Code](https://code.claude.com/docs) with a Claude subscription (Pro is enough). No API key.
 
-In a copy of this repository:
-
 ```bash
-make setup     # packages, Postgres, tables, sandbox image
-make demo      # small FastAPI repo to try it on
+curl -fsSL https://raw.githubusercontent.com/iamashishnishad/software-factory/main/install.sh | bash
+cd software-factory
 make ui        # opens the web page; leave this running
 ```
+
+The installer downloads this repository, then sets up the packages, database, sandbox and a small demo repo. It names any program you are missing and is safe to run again. To read it first, clone the repository and run `./install.sh` there.
+
+**Something not working?** Run `make doctor`. It checks Docker, the database, folders, repos and ports, and says how to fix each problem.
 
 Open Claude Code in this folder and approve the `software-factory` server and the project's hook (`/mcp` shows the server's status). Then ask:
 
@@ -29,7 +31,7 @@ Claude writes a spec and stops. Read and approve it on the web page, then tell C
 
 On the page you can watch each step live: notes, files as they change, checks. While a job is running, Claude's permission questions appear there too, with Allow and Deny (the hook is in `.claude/settings.json`). If the page is closed, Claude asks in its own window as usual. Claude has no approve tool, on purpose.
 
-**macOS:** if Docker says "operation not permitted", it cannot read your Documents, Desktop or Downloads folder. Put this in `.env`, with your own full path: `FACTORY_WORK_ROOT=/Users/YOU/.software-factory/work`
+**macOS:** if Docker says "operation not permitted", it cannot read your Documents, Desktop or Downloads folder. The installer avoids this for you. To do it by hand, put this in `.env`, with your own full path: `FACTORY_WORK_ROOT=/Users/YOU/.software-factory/work`
 
 **From another folder:** the server connects by itself only when Claude Code is opened in this folder. To use it everywhere, run this once with your own path. Claude then asks its permission questions in its own window, not on the page.
 
@@ -108,6 +110,7 @@ Known limits:
 | `factory/ui.html`, `watch.py` | The web page, and the live file tracking behind it |
 | `factory/permission.py` | Shows Claude's permission questions on the web page |
 | `factory/service.py`, `cli.py`, `api.py` | Ways to use it |
+| `install.sh`, `factory/doctor.py` | The installer and the setup check |
 
 Postgres is also the job queue, so there is no Redis to run.
 

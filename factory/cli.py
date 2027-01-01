@@ -179,6 +179,26 @@ def ui(port: int = 8000, browser: bool = True) -> None:
         thread.join(30)
 
 
+@app.command()
+def doctor(port: Annotated[int, typer.Option(help="Port for the web page")] = 8000) -> None:
+    """Check the setup and say how to fix what is wrong."""
+    from factory.doctor import diagnose
+
+    marks = {"ok": ("ok  ", "green"), "warn": ("note", "yellow"), "fail": ("FAIL", "red")}
+    failed = 0
+    for f in diagnose(get_settings(), port):
+        mark, color = marks[f.level]
+        typer.secho(mark, fg=color, nl=False)
+        typer.echo(f"  {f.name}" + (f": {f.detail}" if f.detail else ""))
+        if f.fix:
+            typer.echo(f"      {f.fix}")
+        failed += f.level == "fail"
+    if failed:
+        typer.secho(f"\n{failed} to fix. Then run: make doctor", fg="red")
+        raise typer.Exit(1)
+    typer.secho("\nReady. Open the web page with: make ui", fg="green")
+
+
 @app.command(hidden=True)
 def permission_hook() -> None:
     """Called by Claude Code (see .claude/settings.json) when it needs a permission."""

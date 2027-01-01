@@ -1,4 +1,8 @@
-.PHONY: setup migrate sandbox demo ui api worker check
+.PHONY: install doctor setup migrate sandbox demo ui api worker check
+install:
+	./install.sh
+doctor:
+	uv run factory doctor
 setup:
 	uv sync
 	docker compose up -d --wait
