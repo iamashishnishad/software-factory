@@ -9,6 +9,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from factory import docs, service
@@ -18,6 +19,8 @@ from factory.models import Event, Job
 from factory.permission import is_job_edit, page_seen
 from factory.runner import AppRunner
 from factory.store import Conflict, NotFound, Store
+
+HERE = Path(__file__).parent
 
 
 class DocIn(BaseModel):
@@ -117,15 +120,15 @@ def create_app(settings: Settings, store: Store, runner: AppRunner | None = None
     app.add_exception_handler(ValueError, error(422))
     app.add_exception_handler(GitError, error(409))
 
+    app.mount("/agents", StaticFiles(directory=HERE / "agents"))  # the portraits, nothing private
+
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def ui() -> HTMLResponse:
         nonce = secrets.token_urlsafe(16)
-        here = Path(__file__).parent
-        page = (here / "ui.html").read_text().replace("__NONCE__", nonce)
-        page = page.replace("__SCENE__", (here / "scene.js").read_text())
+        page = (HERE / "ui.html").read_text().replace("__NONCE__", nonce)
         policy = (
             f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'unsafe-inline'; "
-            "img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
+            "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
             "frame-ancestors 'none'"
         )
         headers = {"Content-Security-Policy": policy, "Cache-Control": "no-store"}

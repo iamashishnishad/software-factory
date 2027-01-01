@@ -1,3 +1,6 @@
+import json
+import re
+
 from conftest import SPEC
 from fastapi.testclient import TestClient
 
@@ -20,13 +23,23 @@ def test_page_is_public_but_holds_no_data(kit):
     assert page.status_code == 200
     assert "Secret plan" not in page.text and kit.settings.api_token not in page.text
     assert "__NONCE__" not in page.text
-    assert "__SCENE__" not in page.text and "function makeScene" in page.text
     assert "frame-ancestors 'none'" in page.headers["content-security-policy"]
     # The tab icon is part of the page, and the page's own rule lets the browser show it.
     assert '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' in page.text
-    assert "img-src data:;" in page.headers["content-security-policy"]
+    assert "img-src 'self' data:;" in page.headers["content-security-policy"]
     assert TestClient(create_app(kit.settings, kit.store)).get("/repos").status_code in (401, 403)
     assert client(kit).get("/repos").json() == ["demo"]
+
+
+def test_every_agent_has_a_portrait(kit):
+    web = TestClient(create_app(kit.settings, kit.store))
+    names = re.search(r"const TEAM = (\[.*?\])", web.get("/").text)
+    assert names
+    for name in json.loads(names[1]):
+        picture = web.get(f"/agents/{name.lower()}.webp")
+        assert picture.headers["content-type"] == "image/webp"
+        assert picture.content[8:12] == b"WEBP" and len(picture.content) < 120_000
+    assert web.get("/agents/../api.py").status_code == 404
 
 
 def test_cannot_approve_something_newer_than_what_was_read(kit):

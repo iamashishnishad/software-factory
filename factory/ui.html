@@ -10,8 +10,8 @@
 </script>
 <style>
 /* Yellow always means "a person decides". Blue means "Claude is working". Nothing else uses them. */
-:root{color-scheme:light;--bg:#fff;--side:#f6f6f4;--panel:#fff;--sunk:#f7f7f5;--hover:#efefec;--text:#111214;--dim:#62656b;--line:#e5e5e1;--edge:#d3d3ce;--ink:#111214;--onink:#fff;--run:#2355d8;--runbg:#eaf0ff;--ok:#16754a;--okbg:#e2f4ea;--bad:#bd2f22;--badbg:#fdebe8;--floor1:#fafbfc;--floor2:#e3e6ea;--you:#ffd02e;--onyou:#1d1800;--youbg:#fff7d6;--youline:#e3b200;--add:#e6f6ec;--del:#fdecea;--kw:#8a3fa0;--str:#1c6e3c;--num:#a34a00;--com:#6a6f76;--fn:#0b5c9e;--shadow:0 1px 2px #1112140a,0 12px 32px -12px #11121426;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
-[data-theme=dark]{color-scheme:dark;--bg:#0c0d0f;--side:#111214;--panel:#141518;--sunk:#101113;--hover:#1c1e22;--text:#f3f4f6;--dim:#9a9ea7;--line:#25272b;--edge:#3a3d43;--ink:#f3f4f6;--onink:#0c0d0f;--run:#86a9ff;--runbg:#172242;--ok:#63cf90;--okbg:#12291c;--bad:#ff9187;--badbg:#35191a;--floor1:#22252b;--floor2:#121317;--youbg:#2b2409;--youline:#a88608;--add:#11291b;--del:#351a1a;--kw:#d3a0e6;--str:#8bd6a4;--num:#f0ab74;--com:#8d929b;--fn:#82bff2;--shadow:0 1px 2px #0008,0 16px 40px -12px #000a}
+:root{color-scheme:light;--bg:#fff;--side:#f6f6f4;--panel:#fff;--sunk:#f7f7f5;--hover:#efefec;--text:#111214;--dim:#62656b;--line:#e5e5e1;--edge:#d3d3ce;--ink:#111214;--onink:#fff;--run:#2355d8;--runbg:#eaf0ff;--ok:#16754a;--okbg:#e2f4ea;--bad:#bd2f22;--badbg:#fdebe8;--you:#ffd02e;--onyou:#1d1800;--youbg:#fff7d6;--youline:#e3b200;--add:#e6f6ec;--del:#fdecea;--kw:#8a3fa0;--str:#1c6e3c;--num:#a34a00;--com:#6a6f76;--fn:#0b5c9e;--shadow:0 1px 2px #1112140a,0 12px 32px -12px #11121426;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+[data-theme=dark]{color-scheme:dark;--bg:#0c0d0f;--side:#111214;--panel:#141518;--sunk:#101113;--hover:#1c1e22;--text:#f3f4f6;--dim:#9a9ea7;--line:#25272b;--edge:#3a3d43;--ink:#f3f4f6;--onink:#0c0d0f;--run:#86a9ff;--runbg:#172242;--ok:#63cf90;--okbg:#12291c;--bad:#ff9187;--badbg:#35191a;--youbg:#2b2409;--youline:#a88608;--add:#11291b;--del:#351a1a;--kw:#d3a0e6;--str:#8bd6a4;--num:#f0ab74;--com:#8d929b;--fn:#82bff2;--shadow:0 1px 2px #0008,0 16px 40px -12px #000a}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;height:100dvh;display:grid;grid-template-columns:272px minmax(0,1fr);background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}h1,h2,h3,p,ul{margin:0}
@@ -39,23 +39,40 @@ nav{flex:1;min-height:0;overflow:auto;margin:0 -4px;padding:0 4px}nav h3{padding
 #body{min-width:0;min-height:0;display:flex;flex-direction:column}
 #msg{background:var(--badbg);color:var(--bad);padding:10px 32px;font-weight:550}
 main{flex:1;min-height:0}
-/* the 3D line */
-.scene{position:relative;width:100%;height:100%}.scene canvas{display:block;width:100%;height:100%;touch-action:pan-y}
-.spot{position:absolute;left:0;top:0;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:550;white-space:pre;color:var(--dim);pointer-events:none}.spot.you{background:var(--you);color:var(--onyou)}
-.tag{position:absolute;left:0;top:0;display:grid;justify-items:center;max-width:210px;padding:2px 8px;border-radius:9px;font-size:12px;line-height:1.35;color:var(--dim);white-space:nowrap;pointer-events:none}.tag{background:color-mix(in srgb,var(--bg) 88%,transparent)}.tag b{font-weight:600}.tag span{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;text-align:center}.doing{display:block;overflow-wrap:anywhere}#now .doing b{display:inline;margin-right:8px;color:var(--run);font-size:inherit;letter-spacing:0}.looks{margin:0;padding:10px 16px 12px 46px;display:grid;gap:6px;background:var(--sunk);color:var(--dim);font-size:13px;overflow-wrap:anywhere}
-.tag.small{padding:2px 8px!important}.tag span:empty,.tag.small span{display:none}.tag:is(.run,.you,.idle){padding:5px 11px 6px;background:var(--bg);color:var(--dim);box-shadow:0 2px 10px rgb(0 0 0/.14)}.tag:is(.run,.you,.idle) b{color:var(--ink);font-size:13px}.tag.run span{color:var(--run)}.tag.you{background:var(--you)!important;color:var(--onyou)!important}.tag.you b{color:var(--onyou)!important}
-.tip{position:absolute;left:0;top:0;z-index:2;max-width:260px;padding:7px 11px;border-radius:8px;background:var(--ink);color:var(--onink);font-size:13px;font-weight:550;pointer-events:none}
-.floor{position:relative;border-radius:24px;background:radial-gradient(120% 90% at 70% 15%,var(--floor1),var(--floor2));overflow:hidden}
-#hero{position:relative;z-index:1;padding:40px 44px 0;pointer-events:none}#hero .btn{pointer-events:auto}#line3d:not(:empty){height:clamp(320px,50vh,540px);margin-top:-70px}#line3d:empty{height:40px}
-#job3d:not(:empty){height:310px;border-bottom:1px solid var(--line);background:radial-gradient(90% 120% at 50% 0,var(--floor1),var(--floor2))}
+/* the team. Each portrait is a picture without eyes; the eyes are drawn here, so they show what Claude really does */
+.face{position:relative;display:block;aspect-ratio:1;--x:47.8%;--y:42.7%}.face img{display:block;width:100%;height:100%}
+.face[data-who=leonidas]{--x:46.2%;--y:39.6%}.face[data-who=ragnar]{--x:46.6%;--y:41.2%}.face[data-who=tomoe]{--y:43.6%}
+.eyes{position:absolute;left:var(--x);top:var(--y);width:0;height:0;transition:translate .25s ease-out}.face{container-type:inline-size}
+.eyes i{position:absolute;width:var(--ew);height:var(--eh);left:calc(var(--eg)*var(--side) - var(--ew)/2);top:calc(var(--eh)/-2);border-radius:99px;background:var(--eye);box-shadow:0 0 1.6cqw var(--eye),0 0 5cqw color-mix(in srgb,var(--eye) 55%,transparent);animation:blink 5.2s infinite}
+.eyes{--ew:5.4cqw;--eh:10.5cqw;--eg:6.9cqw}[data-who=leonidas] .eyes{--eh:6.4cqw;--eg:7.7cqw}[data-who=ragnar] .eyes{--eh:7cqw;--eg:8.1cqw}.eyes i:first-child{--side:-1}.eyes i:last-child{--side:1}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+@keyframes read{0%,8%{transform:translate(-2.4cqw,.8cqw)}42%{transform:translate(2.6cqw,.8cqw)}50%,58%{transform:translate(-2.4cqw,1.6cqw)}92%{transform:translate(2.6cqw,1.6cqw)}100%{transform:translate(-2.4cqw,.8cqw)}}
+@keyframes type{0%,100%{transform:translate(-1.2cqw,2.2cqw)}30%{transform:translate(1cqw,2.4cqw)}55%{transform:translate(-.3cqw,1.7cqw)}80%{transform:translate(1.5cqw,2.2cqw)}}
+.eyes>span{display:block;width:0;height:0}.reading .eyes>span{animation:read 3.4s ease-in-out infinite}.run:not(.reading) .eyes>span{animation:type 2.2s ease-in-out infinite}
+:is(.you,.ok) .eyes i{height:calc(var(--eh)*.72);background:none;box-shadow:none;border:1.9cqw solid var(--eye);border-bottom-color:transparent;border-left-color:transparent;border-right-color:transparent;border-radius:50%;width:calc(var(--ew)*1.55);left:calc(var(--eg)*var(--side)*1.06 - var(--ew)*.775);filter:drop-shadow(0 0 1.4cqw var(--eye))}
+[data-who=arjun]{--eye:#ffc061;--tint:#ff9a3a}[data-who=leonidas]{--eye:#ff8f78;--tint:#e8654a}[data-who=tomoe]{--eye:#ff9db4;--tint:#ff6c8f}[data-who=ragnar]{--eye:#8fd0ff;--tint:#4aa3f5}[data-who=boudica]{--eye:#86f5b9;--tint:#35c98a}[data-who=mulan]{--eye:#cdbcff;--tint:#9a7bf5}
+.hall{--text:#f5f6f8;--dim:#a6abb5;--run:#8fb0ff;--you:#ffd02e;position:relative;overflow:hidden;padding:36px 40px 26px;border-radius:20px;color:var(--text);background:radial-gradient(70% 90% at 50% 112%,#2a2f3a 0,transparent 70%),linear-gradient(#0c0d11,#14161c)}
+.lead1{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}.lead1>div{min-width:0;flex:1 1 420px}.lead1 h1{font-size:40px}.lead1 p{margin-top:10px;font-size:16px;color:var(--dim);max-width:64ch;overflow-wrap:anywhere}.lead1 .btn{min-height:44px;padding:0 22px;font-size:15px}.hall .btn.main{background:#f5f6f8;color:#0c0d11;border-color:#f5f6f8}
+#team{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:18px -12px 0}
+.agent{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;min-width:0;padding:10px 8px 12px;border:0;border-radius:14px;background:none;color:var(--text);text-align:center}.agent:not(:disabled){cursor:pointer}.agent:not(:disabled):hover{background:#ffffff0d}
+.agent .face{width:112%;max-width:250px;margin:0 -6% -4px;transform-origin:50% 100%;transition:scale .4s cubic-bezier(.2,.8,.2,1),filter .4s;scale:.9;filter:saturate(.8) brightness(.72)}.hall.fresh .face{filter:none;scale:1}.agent .face img{-webkit-mask-image:linear-gradient(#000 76%,transparent);mask-image:linear-gradient(#000 76%,transparent)}
+.agent:before{content:"";position:absolute;inset:0 0 34%;opacity:0;transition:opacity .4s;background:radial-gradient(50% 52% at 50% 58%,color-mix(in srgb,var(--tint) 46%,transparent),transparent)}
+.agent:is(.run,.you):before{opacity:1}.agent:is(.run,.you) .face{scale:1;filter:none}.agent.idle .face{scale:.95;filter:brightness(.86)}
+.agent b{position:relative;font-size:16px;font-weight:620;letter-spacing:-.015em}.agent .role{color:var(--dim);font-size:13px}
+.agent .now{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.9em;margin-top:8px;max-width:100%;font-size:13px;line-height:1.45;color:var(--dim);overflow-wrap:anywhere}.agent.run .now{color:var(--run)}.agent.you .now{color:var(--you);font-weight:600}
+.head{display:inline-block;flex:none;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--tint) 38%,#2b303a);overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff1a}.head .face{width:190%;margin:-26% 0 0 -41%}.head .eyes i{animation:none}
+.head.big{width:44px;height:44px}.heads{display:inline-flex}.heads .head+.head{margin-left:-8px;box-shadow:0 0 0 2px var(--panel)}
+#crew:empty{display:none}#crew{display:flex;flex:none;gap:0;padding:14px 18px 0;background:radial-gradient(70% 90% at 50% 112%,#2a2f3a 0,transparent 70%),linear-gradient(#0c0d11,#14161c);border-radius:15px 0 0 0;align-items:flex-end}
+#crew figure{margin:0;width:148px;text-align:center;color:#f5f6f8;font-weight:600;padding-bottom:12px}#crew figure+figure{margin-left:-22px}#crew .face img{-webkit-mask-image:linear-gradient(#000 76%,transparent);mask-image:linear-gradient(#000 76%,transparent)}
+.stagetop{display:flex;border-bottom:1px solid var(--line)}.stagetop #now{flex:1;min-width:0;display:grid;align-items:center}.stagetop .status{border:0}
+.doing{display:block;overflow-wrap:anywhere}#now .doing b{display:inline;margin-right:8px;color:var(--run);font-size:inherit;letter-spacing:0}.looks{margin:0;padding:10px 16px 12px 46px;display:grid;gap:6px;background:var(--sunk);color:var(--dim);font-size:13px;overflow-wrap:anywhere}
 /* overview */
 #board{overflow:auto;padding:20px 24px 56px}#board>*{max-width:1400px;margin-inline:auto}
-.hero .btn{font-size:15px;min-height:40px;padding:0 18px;margin-top:6px}.hero p{margin-top:14px;font-size:17px;color:var(--dim);max-width:60ch}
-#rest{padding:0 20px}.figs{display:grid;grid-template-columns:repeat(4,1fr);margin:12px auto 36px;border-bottom:1px solid var(--line)}.figs div{padding:20px 20px 22px}.figs div+div{border-left:1px solid var(--line)}.figs div:first-child{padding-left:0}.figs dt{color:var(--dim)}.figs dd{margin:4px 0 0;font-size:32px;line-height:1.15;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#rest{padding:0 20px}.figs{display:grid;grid-template-columns:repeat(4,1fr);margin:8px auto 36px;border-bottom:1px solid var(--line)}.figs div{padding:20px 20px 22px}.figs div+div{border-left:1px solid var(--line)}.figs div:first-child{padding-left:0}.figs dt{color:var(--dim)}.figs dd{margin:4px 0 0;font-size:32px;line-height:1.15;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .sect{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.sect h3{font-size:16px}
 .list{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
-.ticket{display:grid;grid-template-columns:20px minmax(0,1fr) 168px 190px 84px;align-items:center;gap:16px;width:100%;text-align:left;border:0;background:none;padding:15px 18px;cursor:pointer}.ticket+.ticket{border-top:1px solid var(--line)}.ticket:hover{background:var(--sunk)}.ticket:focus-visible{outline-offset:-2px}
-.ticket b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ticket .when{text-align:right}.ticket .word.you{font-weight:600}.ticket .word.run{color:var(--run)}.ticket .word.bad{color:var(--bad)}
+.ticket{display:grid;grid-template-columns:20px minmax(0,1fr) 150px 260px 84px;align-items:center;gap:16px;width:100%;text-align:left;border:0;background:none;padding:15px 18px;cursor:pointer}.ticket+.ticket{border-top:1px solid var(--line)}.ticket:hover{background:var(--sunk)}.ticket:focus-visible{outline-offset:-2px}
+.ticket b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ticket .when{text-align:right}.ticket .word{display:flex;align-items:center;gap:10px;min-width:0}.ticket .word.you{font-weight:600}.ticket .word.run{color:var(--run)}.ticket .word.bad{color:var(--bad)}
 .mini{display:flex;gap:3px}.mini i{flex:1;height:5px;border-radius:3px;background:var(--line)}.mini .past{background:var(--ok)}.mini .run{background:var(--run)}.mini .you{background:var(--youline)}.mini .bad{background:var(--bad)}[data-theme=light] .mini .you{background:var(--you)}
 .steps{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}.steps h3{font-size:16px;margin:12px 0 4px}
 /* job */
@@ -104,12 +121,12 @@ textarea,.field{border:1px solid var(--edge);border-radius:8px;background:var(--
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);width:min(560px,92vw);padding:28px;box-shadow:var(--shadow)}dialog h2{font-size:26px}dialog::backdrop{background:#08090bb3}
 #toasts{position:fixed;right:20px;top:20px;display:grid;gap:10px;width:min(340px,90vw);z-index:5}.toast{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);padding:14px 16px;cursor:pointer;animation:drop .3s ease-out}.toast b{display:block}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
-@media(max-width:1180px){.cols2{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.ticket{grid-template-columns:20px minmax(0,1fr) 120px 170px}.ticket .when{display:none}}
+@media(max-width:1180px){.cols2{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.ticket{grid-template-columns:20px minmax(0,1fr) 110px 230px}.ticket .when{display:none}}
 @media(max-width:860px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}header{flex-direction:row;align-items:center;gap:8px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line)}nav{display:none}.brand{margin-right:auto}#new{margin:0}.foot{border:0;padding:0;gap:4px}
-#scroll{padding:30px 16px 40px}#board{padding:12px 12px 40px}#rest{padding:0 6px}#hero{padding:26px 22px 0}#line3d:not(:empty){height:330px;margin-top:-10px}#job3d:not(:empty){height:250px}#gate{padding:0 12px 12px}#asks{padding:12px 12px 0}#askdlg{padding:20px}h1{font-size:34px}h2{font-size:26px}.hero p{font-size:16px}
+#scroll{padding:30px 16px 40px}#board{padding:12px 12px 40px}#rest{padding:0 6px}.hall{padding:24px 18px 16px;border-radius:16px}.lead1 h1{font-size:30px}#team{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 0;margin:14px -10px 0}.agent{padding:6px 4px 10px}.agent .now{font-size:12px}#gate{padding:0 12px 12px}#asks{padding:12px 12px 0}#askdlg{padding:20px}h1{font-size:34px}h2{font-size:26px}
 .figs{grid-template-columns:1fr 1fr;margin:28px auto 36px}.figs div,.figs div:first-child{padding:14px 12px}.figs div:nth-child(odd){border-left:0;padding-left:0}.figs div:nth-child(n+3){border-top:1px solid var(--line)}.figs dd{font-size:26px}.steps{grid-template-columns:1fr;gap:22px}
 .ticket{grid-template-columns:20px minmax(0,1fr);gap:8px 12px;padding:14px}.ticket .mini,.ticket .word{grid-column:2}}
-@media(max-width:700px){.conn span,.hide-s{display:none}.status{flex-wrap:wrap;padding:18px}.status>div:first-child{flex-basis:100%}.clock{font-size:34px}
+@media(max-width:700px){.stagetop{display:block}#crew{justify-content:center;border-radius:15px 15px 0 0}.conn span,.hide-s{display:none}.status{flex-wrap:wrap;padding:18px}.status>div:first-child{flex-basis:100%}.clock{font-size:34px}
 .line{flex-direction:column;padding:8px}.line li+li:before{top:-12px;left:25px;right:auto;width:2px;height:20px}.line li.run:before{animation:none;background:var(--ok)!important}.line button{grid-template-columns:30px 1fr auto;justify-items:start;align-items:center;gap:12px;text-align:left;padding:9px 10px;border-radius:8px}.line b{margin:0}
 .gate{flex-wrap:wrap;padding:14px}.gate>div,.gate textarea{flex:1 1 100%;margin:0}.gate .btn{flex:1}.askacts .btn{flex:1}}
 </style>
@@ -122,8 +139,8 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);c
 <div id="body">
 <div id="msg" role="alert" hidden></div>
 <div id="asks"></div>
-<main id="board" hidden><section class="floor"><div id="hero"></div><div id="line3d"></div></section><div id="rest"></div></main>
-<main id="job" hidden><div id="scroll"><div id="top"></div><section class="stage" aria-label="Progress"><div id="now"></div><div id="job3d"></div><div id="flow"></div></section><div id="app"></div>
+<main id="board" hidden><section class="hall"><div id="hero"></div><div id="team"></div></section><div id="rest"></div></main>
+<main id="job" hidden><div id="scroll"><div id="top"></div><section class="stage" aria-label="Progress"><div class="stagetop"><div id="crew"></div><div id="now"></div></div><div id="flow"></div></section><div id="app"></div>
 <div class="cols2"><div><div id="tabs"></div><div id="pane"></div></div><aside><div id="files"></div><div id="checks"></div><div id="facts"></div></aside></div></div><div id="gate"></div></main>
 </div>
 <div id="toasts" role="status"></div>
@@ -139,7 +156,6 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);c
 <p id="formmsg" class="t-bad"></p>
 <div class="acts"><button type="button" id="close" class="btn">Close</button><button id="create" class="btn main">Create ticket</button></div>
 </form></dialog>
-<script nonce="__NONCE__">__SCENE__</script>
 <script nonce="__NONCE__">
 "use strict";
 const $ = id => document.getElementById(id);
@@ -185,7 +201,7 @@ const took = s => s < 10 && s % 1 ? s.toFixed(1) + "s" : s < 60 ? Math.floor(s) 
 const ago = s => { const d = (Date.now() - date(s)) / 1000; return d < 60 ? "just now" : d < 3600 ? Math.floor(d / 60) + " min ago" : d < 86400 ? Math.floor(d / 3600) + " h ago" : date(s).toLocaleDateString(); };
 const GATE = ["spec_review", "merge_review"], OVER = ["done", "failed", "cancelled"];
 const FLOW = [["spec", "Write spec"], ["spec_review", "Approve spec"], ["build", "Build and check"], ["merge_review", "Approve code"], ["merge", "Merge"], ["done", "Done"]];
-const PARTS = ["app", "top", "flow", "now", "files", "checks", "facts", "tabs", "pane", "gate"];
+const PARTS = ["app", "top", "flow", "now", "crew", "files", "checks", "facts", "tabs", "pane", "gate"];
 let jobs = [], live = [], doing = {}, selected = location.hash.slice(1) || sessionStorage.job || null, tab = "activity", tabFor = "", step = null, showAll = false, busy = false, notice = "";
 const toggled = new Map(), known = new Map(), diffs = {}; // folds the user moved; last seen status; finished diffs
 const NOTYET = "Waiting for Claude’s first update";
@@ -222,13 +238,17 @@ addEventListener("popstate", () => choose(location.hash.slice(1) || null, true))
 const later = new Set(); // questions the user put off; only a new one opens the pop-up again
 function drawAsks() {
   const box = $("askdlg");
-  put("askbody", [asks.map(p => p.id), notice], () => [el("div", {className: "pophead"}, sign("you"), el("h2", {id: "askt", tabIndex: -1}, asks.length > 1 ? "Claude has " + asks.length + " questions" : "Claude " + wants(asks))),
+  put("askbody", [asks.map(p => p.id), notice], () => [el("div", {className: "pophead"}, asker(), el("h2", {id: "askt", tabIndex: -1}, asks.length > 1 ? "Claude has " + asks.length + " questions" : "Claude " + wants(asks))),
     notice && el("p", {className: "t-bad", role: "alert"}, notice), ...askCards(),
     el("div", {className: "acts"}, el("button", {className: "btn bare", onclick: () => box.close()}, "Answer later"))]);
   if (!asks.length) { later.clear(); if (box.open) box.close(); }
   // Focus goes to the heading, so a key meant for something else cannot answer.
   else if (!box.open && asks.some(p => !later.has(p.id))) { box.showModal(); $("askt").focus(); }
   drawAskBar();
+}
+function asker() { // the agent whose step it is
+  const a = teamAt(jobs).find(t => t.job === asks[0]?.job_id);
+  return a ? head({...a, tone: "you"}, true) : sign("you");
 }
 function drawAskBar() {
   const waiting = $("askdlg").open ? 0 : asks.length;
@@ -269,9 +289,19 @@ function mini(j) { // the six steps as a small bar
   const at = stepOf(j), tone = state(j)[0];
   return el("span", {className: "mini", "aria-hidden": "true"}, FLOW.map((_, i) => el("i", {className: i < at || j.status === "done" ? "past" : i === at ? tone : ""})));
 }
-const scene = makeScene(id => choose(id)); // null where the browser has no WebGL2
 // The team. Each name is Claude doing one kind of work: one writes specs, four build, one reviews.
-const TEAM = ["Arjun", "Leonidas", "Tomoe", "Ragnar", "Boudica", "Mulan"];
+const TEAM = ["Arjun", "Leonidas", "Tomoe", "Ragnar", "Boudica", "Mulan"], ROLE = ["Writes the spec", "Builder", "Builder", "Builder", "Builder", "Reviewer"];
+const mood = a => a.tone + (a.reading ? " reading" : ""); // the eyes follow this
+function face(name) {
+  const who = name.toLowerCase();
+  return el("span", {className: "face", "data-who": who, "aria-hidden": "true"}, el("img", {src: "/agents/" + who + ".webp", alt: "", width: 640, height: 640, draggable: false}), el("span", {className: "eyes"}, el("span", {}, el("i"), el("i"))));
+}
+const head = (a, big) => el("span", {className: "head " + mood(a) + (big ? " big" : ""), title: a.name, "data-who": a.name.toLowerCase()}, face(a.name));
+// Who is on this ticket. Someone busy elsewhere can still be the one who brought you this.
+const crewOf = (team, j) => {
+  const mine = team.filter(a => a.job === j.id), who = {spec_review: 0, merge_review: 5, done: 5}[j.status];
+  return mine.length || who === undefined ? mine : [{name: TEAM[who], tone: state(j)[0]}];
+};
 const split = j => j.status === "build" && j.attempt === 1 && !j.head_sha && j.spec?.work_parts || []; // only the first try is split; fixes are made by one
 // The last thing Claude did in this step; for one of several agents, only what touched their own files.
 const lastDone = (j, files) => (doing[j.id] || []).findLast(e => !files || files.some(f => e.detail.includes(f)));
@@ -295,33 +325,54 @@ function teamAt(list) { // who works on what, from the real state of the tickets
   }
   return team;
 }
-function drawScene(j) { // the same tickets in 3D: all of them, or only the one that is open
-  if (!scene) return;
-  const some = (j ? [j] : jobs).filter(x => x.status !== "cancelled");
-  scene.show($(j ? "job3d" : "line3d"), some.map(x => ({id: x.id, title: x.title, step: stepOf(x), tone: state(x)[0]})), teamAt(jobs).map(a => !j || a.job === j.id ? a : {name: a.name, tone: "", doing: ""}), some.filter(x => GATE.includes(x.status)).length, j ? stepOf(j) : null);
+const cast = TEAM.map((name, i) => { // made once, so that a new update does not restart the eyes
+  const now = el("span", {className: "now"}), box = el("button", {className: "agent", "data-who": name.toLowerCase()}, face(name), el("b", {}, name), el("span", {className: "role"}, ROLE[i]), now);
+  return {box, now};
+});
+$("team").append(...cast.map(c => c.box));
+function drawTeam() {
+  document.querySelector(".hall").classList.toggle("fresh", !jobs.length);
+  teamAt(jobs).forEach((a, i) => {
+    const {box, now} = cast[i], cls = "agent " + mood(a), text = a.doing || "Free";
+    if (box.className !== cls) box.className = cls;
+    if (now.textContent !== text) now.textContent = text;
+    box.disabled = !a.job; box.onclick = () => choose(a.job);
+    box.title = a.job ? "Open “" + jobs.find(j => j.id === a.job).title + "”" : "";
+  });
+}
+// Agents who are not busy look at the pointer.
+document.querySelector(".hall").onpointermove = ev => {
+  for (const {box} of cast) {
+    const r = box.getBoundingClientRect(), x = (ev.clientX - r.left - r.width / 2) / innerWidth, y = (ev.clientY - r.top - r.height * .3) / innerHeight, w = r.width / 100;
+    box.querySelector(".eyes").style.translate = box.classList.contains("run") ? "" : Math.max(-1, Math.min(1, x * 3)) * 2.6 * w + "px " + Math.max(-1, Math.min(1, y * 3)) * 1.8 * w + "px";
+  }
+};
+function drawCrew(j) { // the ones on this ticket
+  const mine = crewOf(teamAt(jobs), j);
+  put("crew", mine.map(a => [a.name, mood(a)]), () => mine.map(a => el("figure", {className: mood(a)}, face(a.name), a.name)));
 }
 function drawBoard() {
-  const data = [jobs.map(j => [j.id, j.title, state(j), j.activity_at, ago(j.updated_at)])];
+  const data = [jobs.map(j => [j.id, j.title, state(j), j.activity_at, ago(j.updated_at), crewOf(teamAt(jobs), j).map(a => [a.name, mood(a)])])];
   put("hero", data, () => boardParts()[0]); put("rest", data, () => boardParts()[1]);
-  drawScene();
+  drawTeam();
 }
 function boardParts() {
-    if (!jobs.length) return [el("div", {className: "hero"}, el("h1", {}, "Turn your first ticket into merged code"), el("p", {}, "Describe what you want. Claude writes the spec, the code and the tests. Nothing is built or merged until you say yes."),
-      el("p", {}, el("button", {className: "btn main", onclick: () => $("new").click()}, "Create a ticket"))),
+    if (!jobs.length) return [el("div", {className: "lead1"}, el("div", {}, el("h1", {}, "Your team is ready for its first ticket"), el("p", {}, "Describe what you want. Claude writes the spec, the code and the tests. Nothing is built or merged until you say yes.")),
+      el("button", {className: "btn main", onclick: () => $("new").click()}, "Create a ticket")),
       el("ul", {className: "steps"}, [["note", "", "Write a ticket", "One sentence is enough. Details give a better result."], ["you", "you", "Approve the spec", "Read what will be built before any code is written."], ["you", "you", "Approve the code", "Read tested and reviewed code, then merge it."]].map(([icon, tone, name, text]) =>
         el("li", {}, el("span", {className: "sign " + tone}, svg(icon)), el("h3", {}, name), el("p", {className: "dim"}, text))))];
     const need = jobs.filter(j => state(j)[0] === "you"), done = jobs.filter(j => j.status === "done"), failed = jobs.filter(j => state(j)[0] === "bad").length;
     const times = done.map(j => (date(j.updated_at) - date(j.created_at)) / 1000).sort((a, b) => a - b), mid = times.length >> 1;
     const median = !times.length ? "–" : took(Math.floor(times.length % 2 ? times[mid] : (times[mid - 1] + times[mid]) / 2));
-    const head = need.length ? need.length + (need.length === 1 ? " ticket needs" : " tickets need") + " your decision" : live.length ? "Claude has the work. Nothing needs you" : "Nothing needs your decision";
+    const title = need.length ? need.length + (need.length === 1 ? " ticket needs" : " tickets need") + " your decision" : live.length ? "Claude has the work. Nothing needs you" : "Nothing needs your decision";
     const figures = [["Needs you", need.length], ["Running now", live.length], ["Merged", done.length], ["Median, ticket to merge", median]];
     const first = need[0], rank = {you: 0, run: 1, halt: 2, bad: 2, idle: 3}, sorted = jobs.slice().sort((a, b) => (rank[state(a)[0]] ?? 4) - (rank[state(b)[0]] ?? 4));
-    return [el("div", {className: "hero"}, el("h1", {}, head), first ? el("p", {}, state(first)[1] + " for “" + first.title + "” to keep it moving.") : el("p", {}, failed ? failed + (failed === 1 ? " ticket" : " tickets") + " failed and can be tried again." : "You will be asked before anything is built and before anything is merged."),
-      first && el("p", {}, el("button", {className: "btn you", "data-k": "first", onclick: () => choose(first.id)}, "Review now"))),
+    return [el("div", {className: "lead1"}, el("div", {}, el("h1", {}, title), first ? el("p", {}, state(first)[1] + " for “" + first.title + "” to keep it moving.") : el("p", {}, failed ? failed + (failed === 1 ? " ticket" : " tickets") + " failed and can be tried again." : "You will be asked before anything is built and before anything is merged.")),
+      first && el("button", {className: "btn you", "data-k": "first", onclick: () => choose(first.id)}, "Review now")),
       [el("dl", {className: "figs"}, figures.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, String(v))))),
       el("div", {className: "sect"}, el("h3", {}, "Tickets"), el("span", {className: "dim num"}, String(jobs.length))),
-      el("div", {className: "list"}, sorted.map(j => { const [tone, label] = state(j);
-        return el("button", {className: "ticket", "data-k": j.id, onclick: () => choose(j.id)}, sign(tone), el("span", {}, el("b", {}, j.title), el("span", {className: "small dim"}, j.repo)), mini(j), el("span", {className: "word " + tone}, says(label)),
+      el("div", {className: "list"}, sorted.map(j => { const [tone, label] = state(j), crew = crewOf(teamAt(jobs), j);
+        return el("button", {className: "ticket", "data-k": j.id, onclick: () => choose(j.id)}, sign(tone), el("span", {}, el("b", {}, j.title), el("span", {className: "small dim"}, j.repo)), mini(j), el("span", {className: "word " + tone}, crew.length ? el("span", {className: "heads"}, crew.map(a => head(a))) : null, says(label)),
           el("span", {className: "when small dim num"}, tone === "run" && j.activity_at ? timer(j.activity_at) : ago(j.updated_at))); }))]];
 }
 function drawJobs() {
@@ -564,7 +615,7 @@ async function refresh() {
       const parsed = parse(diff);
       put("top", [j.id, OVER.includes(j.status)], () => el("div", {className: "title"}, el("div", {}, el("p", {className: "dim"}, j.repo + " / ", el("span", {className: "mono"}, j.id)), el("h2", {}, j.title)),
         !["done", "cancelled"].includes(j.status) && el("button", {className: "btn bare", onclick: () => confirm("Cancel this ticket for good? To pause it, use Stop instead.") && act(url + "/cancel", {})}, "Cancel ticket")));
-      drawNow(j, files, events); drawApp(j, app); drawScene(j); drawChecks(j, events); drawFacts(j, events, parsed); drawTabs(j, events, diff, parsed, building); drawGate(j);
+      drawNow(j, files, events); drawApp(j, app); drawCrew(j); drawChecks(j, events); drawFacts(j, events, parsed); drawTabs(j, events, diff, parsed, building); drawGate(j);
       freshAfter = events.length ? events.at(-1).id : 0;
     }
     tick();
@@ -582,7 +633,7 @@ function ticketText(j) {
     ...rest.flatMap((name, i) => i % 2 ? [] : el("details", {className: "doc"}, el("summary", {}, name), el("p", {className: "pre small"}, rest[i + 1])))];
 }
 function show(text) { if ($("msg").textContent !== text) $("msg").textContent = text; $("msg").hidden = !text; }
-const theme = t => { document.documentElement.dataset.theme = t; scene?.wake(); $("theme").replaceChildren(svg(t === "dark" ? "light" : "dark")); };
+const theme = t => { document.documentElement.dataset.theme = t; $("theme").replaceChildren(svg(t === "dark" ? "light" : "dark")); };
 theme(document.documentElement.dataset.theme);
 $("theme").onclick = () => theme(localStorage.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 $("home").onclick = () => choose(null);

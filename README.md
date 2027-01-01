@@ -9,7 +9,7 @@ Give it a ticket. AI agents write the spec, code and tests. You approve twice. I
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/studio-dark.png">
-  <img src="docs/studio-light.png" alt="The web page with sample tickets: six agents in a 3D studio. One reads code, others build, and one stands at your desk with finished code">
+  <img src="docs/studio-light.png" alt="The web page with sample tickets: six AI warriors in a row. The ones at work are lit up, and under each name is what they are doing now">
 </picture>
 
 **No API key needed.** It connects to your own Claude Code through an MCP server and uses your Claude subscription.
@@ -54,17 +54,15 @@ claude mcp add --scope user software-factory -- uv --directory /full/path/to/sof
 | Leonidas, Tomoe, Ragnar, Boudica | Write the code and tests |
 | Mulan | Reviews the code |
 
-Each of them is Claude; the names only show who does what. They look busy only while Claude really works on that step.
+Each of them is Claude; the names only show who does what. An agent lights up only while Claude really works on that step or when something is ready for you. Its eyes show which: they scan while it reads, look down while it writes, and smile when it is your turn.
 
-- **See what they do.** Each name tag shows the file being read or changed, or what Claude says it is doing. The ticket keeps the full list.
-- **You decide at your desk.** Arjun brings you the spec and Mulan brings you the code. Nothing is built or merged until you approve. Claude has no approve tool, on purpose.
+- **See what they do.** Under each name is the file being read or changed, or what Claude says it is doing. Click an agent to open its ticket. The ticket keeps the full list.
+- **You decide.** Arjun brings you the spec and Mulan brings you the code. Nothing is built or merged until you approve. Claude has no approve tool, on purpose.
 - **Questions come to the page, not the chat.** Answer a spec's questions right under them. Permission questions, and questions in the middle of a step, pop up. If the page is closed, Claude Code asks for permissions in its own window.
 - **Add documents to a ticket.** Drop a PDF, a Word file (.docx) or a text file on the new ticket form. Claude gets the text, up to about 50 pages in total, but not the pictures. Scanned pages have no text.
 - **Big tickets get several agents at once.** The spec splits the work into 2 to 4 parts with separate files, and you approve the split with the spec. A lead agent combines the parts, then the checks and the review run on the result. This uses up your Claude plan faster.
 - **Run the app** on a finished ticket starts that version in a locked container with no internet, so you can try it before you approve. One app runs at a time.
 - **Stop** ends the running step, and **Start again** runs it from the beginning. Claude Code may finish the action it is on; press Esc there to interrupt it at once.
-
-A browser without WebGL2 shows the same page without the 3D picture.
 
 ## Good to know
 
@@ -138,7 +136,8 @@ Known limits:
 | `factory/store.py` | Job states, leases, audit log |
 | `factory/worker.py` | Worker loop, heartbeat, crash handling |
 | `factory/mcp_server.py`, `handoff.py` | Claude Code as the AI worker, over MCP |
-| `factory/ui.html`, `scene.js`, `watch.py` | The web page, its 3D studio, and the live file tracking behind it |
+| `factory/ui.html`, `watch.py` | The web page, and the live file tracking behind it |
+| `factory/agents`, `art` | The agent portraits, and the code that draws them |
 | `factory/docs.py` | Reads the text of uploaded documents |
 | `factory/runner.py` | Runs the finished app so you can try it |
 | `factory/looking.py` | Notes which files Claude reads and searches, so the page can show it exploring |
@@ -147,6 +146,8 @@ Known limits:
 | `install.sh`, `factory/doctor.py` | The installer and the setup check |
 
 Postgres is also the job queue, so there is no Redis to run.
+
+To change an agent's portrait, edit `art/agents.html` and run `uv run --no-project --with playwright python art/render.py`. It needs Chrome.
 
 `make check` runs lint, types and tests. To test on Postgres, set `TEST_DATABASE_URL` to an **empty** database, because the tests drop its tables.
 
@@ -166,7 +167,7 @@ Update this list in the same change as the feature.
 | Claude continues by itself after you approve | 2027-01-01 |
 | Stop a running step, and start it again | 2027-01-01 |
 | Run the finished app from the page | 2027-01-01 |
-| 3D studio that shows what each agent is doing | 2027-01-01 |
+| A team of 3D agents that shows what each one is doing | 2027-01-01 |
 | Claude's questions are answered on the page | 2027-01-01 |
 | New tickets start by themselves while Claude watches | 2027-01-01 |
 | Documents on a ticket: PDF, Word and text | 2027-01-01 |
