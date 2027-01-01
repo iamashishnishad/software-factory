@@ -27,9 +27,9 @@ Open Claude Code in this folder and approve the `software-factory` server and th
 
 > Use the software factory to add GET /version to demo-api
 
-Claude writes a spec and stops. Read and approve it on the web page, then tell Claude to continue. It builds the code, runs the checks and stops again. Approve once more to merge.
+Claude writes a spec and stops. Read and approve it on the web page, and Claude continues by itself. It builds the code, runs the checks and stops again. Approve once more to merge.
 
-On the page you can watch each step live: notes, files as they change, checks. While a job is running, Claude's permission questions appear there too, with Allow and Deny (the hook is in `.claude/settings.json`). If the page is closed, Claude asks in its own window as usual. Claude has no approve tool, on purpose.
+On the page you can watch each step live: notes, files as they change, checks. While a job is running, Claude's permission questions pop up there too, with Allow and Deny (the hook is in `.claude/settings.json`). If the page is closed, Claude asks in its own window as usual. Claude has no approve tool, on purpose.
 
 **macOS:** if Docker says "operation not permitted", it cannot read your Documents, Desktop or Downloads folder. The installer avoids this for you. To do it by hand, put this in `.env`, with your own full path: `FACTORY_WORK_ROOT=/Users/YOU/.software-factory/work`
 
@@ -43,6 +43,7 @@ Good to know:
 
 - Do not run `make worker` at the same time: it would take jobs and use the API key.
 - **Big tickets are built by several agents at once.** The spec splits the work into 2 to 4 parts with separate files, and you approve the split with the spec. A lead agent then combines the parts, and the checks and review run on the result. Small tickets use one agent. Several agents use up your Claude plan faster.
+- To continue by itself, Claude runs `factory wait` in the background. Claude Code may ask you to allow that command; it only waits. If the session was closed, open a new one and ask it to continue the job.
 - One session works on one job at a time. Closing it gives the job back; unsubmitted edits are lost.
 - **Less isolated than the API key route:** Claude edits `var/work/JOB/tree` on your computer, under Claude Code's own permissions, not in a container. Checks still run in the sandbox.
 - Dollar limits do not apply; usage counts toward your Claude plan.

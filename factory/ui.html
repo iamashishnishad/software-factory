@@ -82,21 +82,22 @@ summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:n
 #gate:empty{display:none}#gate{flex:none;padding:0 40px 20px;background:var(--bg)}
 .gate{max-width:1200px;margin:auto;display:flex;gap:12px;align-items:center;border:1px solid var(--youline);background:var(--youbg);border-radius:14px;padding:14px 14px 14px 20px;box-shadow:var(--shadow)}.gate>div{margin-right:10px}.gate b{display:block;font-size:16px;letter-spacing:-.01em}
 textarea,.field{border:1px solid var(--edge);border-radius:8px;background:var(--panel);padding:9px 12px}::placeholder{color:var(--dim);opacity:1}.gate textarea{flex:1;min-width:180px;min-height:40px;max-height:140px;resize:vertical}
-#asks:empty{display:none}#asks{flex:none;max-height:62vh;overflow:auto;padding:16px 40px 4px;display:grid;gap:12px}
-.askcard{max-width:1200px;width:100%;margin:auto;display:grid;gap:12px;border:1px solid var(--youline);background:var(--youbg);border-radius:14px;padding:16px 18px}.askhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.askhead b{display:block;font-size:17px;letter-spacing:-.015em}.askhead .grow{min-width:min(100%,320px)}
-.askcard pre{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 14px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:26vh;overflow:auto}.askcard pre.old{background:var(--del)}.askcard pre.fresh2{background:var(--add)}
+#asks:empty{display:none}#asks{flex:none;padding:16px 40px 0}.askbar{max-width:1200px;margin:auto;display:flex;align-items:center;gap:12px;border:1px solid var(--youline);background:var(--youbg);border-radius:12px;padding:10px 12px 10px 16px}
+#askdlg{width:min(720px,94vw);max-height:90dvh;overflow:auto;border-top:4px solid var(--you)}#askdlg[open]{animation:pop .2s ease-out}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}.pophead{display:flex;align-items:center;gap:12px;margin-bottom:18px}#askt:focus{outline:none}#askdlg .acts{margin-top:14px}
+.askcard{display:grid;gap:12px}.askcard+.askcard{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}.askcard b{font-size:16px;letter-spacing:-.01em}.askacts{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.askcard pre{margin:0;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:11px 14px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:26vh;overflow:auto}.askcard pre.old{background:var(--del)}.askcard pre.fresh2{background:var(--add)}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}label{display:grid;gap:6px;margin:18px 0;font-weight:550}.field{width:100%;font-weight:400}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);width:min(560px,92vw);padding:28px;box-shadow:var(--shadow)}dialog h2{font-size:26px}dialog::backdrop{background:#08090bb3}
 #toasts{position:fixed;right:20px;top:20px;display:grid;gap:10px;width:min(340px,90vw);z-index:5}.toast{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);padding:14px 16px;cursor:pointer;animation:drop .3s ease-out}.toast b{display:block}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
 @media(max-width:1180px){.cols2{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.ticket{grid-template-columns:20px minmax(0,1fr) 120px 170px}.ticket .when{display:none}}
 @media(max-width:860px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}header{flex-direction:row;align-items:center;gap:8px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line)}nav{display:none}.brand{margin-right:auto}#new{margin:0}.foot{border:0;padding:0;gap:4px}
-#board,#scroll{padding:30px 16px 40px}#gate{padding:0 12px 12px}#asks{padding:12px 12px 0}h1{font-size:34px}h2{font-size:26px}.hero p{font-size:16px}
+#board,#scroll{padding:30px 16px 40px}#gate{padding:0 12px 12px}#asks{padding:12px 12px 0}#askdlg{padding:20px}h1{font-size:34px}h2{font-size:26px}.hero p{font-size:16px}
 .figs{grid-template-columns:1fr 1fr;margin:28px auto 36px}.figs div,.figs div:first-child{padding:14px 12px}.figs div:nth-child(odd){border-left:0;padding-left:0}.figs div:nth-child(n+3){border-top:1px solid var(--line)}.figs dd{font-size:26px}.steps{grid-template-columns:1fr;gap:22px}
 .ticket{grid-template-columns:20px minmax(0,1fr);gap:8px 12px;padding:14px}.ticket .mini,.ticket .word{grid-column:2}}
 @media(max-width:700px){.conn span,.hide-s{display:none}.status{flex-wrap:wrap;padding:18px}.status>div:first-child{flex-basis:100%}.clock{font-size:34px}
 .line{flex-direction:column;padding:8px}.line li+li:before{top:-12px;left:25px;right:auto;width:2px;height:20px}.line li.run:before{animation:none;background:var(--ok)!important}.line button{grid-template-columns:30px 1fr auto;justify-items:start;align-items:center;gap:12px;text-align:left;padding:9px 10px;border-radius:8px}.line b{margin:0}
-.gate{flex-wrap:wrap;padding:14px}.gate>div,.gate textarea{flex:1 1 100%;margin:0}.gate .btn{flex:1}.askhead .btn{flex:1}}
+.gate{flex-wrap:wrap;padding:14px}.gate>div,.gate textarea{flex:1 1 100%;margin:0}.gate .btn{flex:1}.askacts .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -106,12 +107,13 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);c
 <div class="foot"><span id="conn" class="conn small dim" role="status"><span>Connecting</span></span><button id="theme" class="btn bare" aria-label="Switch between light and dark"></button></div></header>
 <div id="body">
 <div id="msg" role="alert" hidden></div>
-<div id="asks" role="region" aria-label="Permission questions" aria-live="polite"></div>
+<div id="asks"></div>
 <main id="board" hidden></main>
 <main id="job" hidden><div id="scroll"><div id="top"></div><section class="stage" aria-label="Progress"><div id="now"></div><div id="flow"></div></section>
 <div class="cols2"><div><div id="tabs"></div><div id="pane"></div></div><aside><div id="files"></div><div id="checks"></div><div id="facts"></div></aside></div></div><div id="gate"></div></main>
 </div>
 <div id="toasts" role="status"></div>
+<dialog id="askdlg" aria-labelledby="askt"><div id="askbody"></div></dialog>
 <dialog id="dlg" aria-labelledby="dlgt"><form id="form">
 <h2 id="dlgt">New ticket</h2>
 <label>Repo<select id="repo" class="field" required></select></label>
@@ -199,8 +201,25 @@ function choose(id, fromHistory) {
 }
 addEventListener("popstate", () => choose(location.hash.slice(1) || null, true));
 // ---- permission questions from Claude Code
+const later = new Set(); // questions the user put off; only a new one opens the pop-up again
 function drawAsks() {
-  put("asks", asks.map(p => p.id), () => asks.map(p => {
+  const box = $("askdlg");
+  put("askbody", [asks.map(p => p.id), notice], () => [el("div", {className: "pophead"}, sign("you"), el("h2", {id: "askt", tabIndex: -1}, asks.length > 1 ? "Claude has " + asks.length + " questions" : "Claude needs your permission")),
+    notice && el("p", {className: "t-bad", role: "alert"}, notice), ...askCards(),
+    el("div", {className: "acts"}, el("button", {className: "btn bare", onclick: () => box.close()}, "Answer later"))]);
+  if (!asks.length) { later.clear(); if (box.open) box.close(); }
+  // Focus goes to the heading, so a key meant for something else cannot answer.
+  else if (!box.open && asks.some(p => !later.has(p.id))) { box.showModal(); $("askt").focus(); }
+  drawAskBar();
+}
+function drawAskBar() {
+  const waiting = $("askdlg").open ? 0 : asks.length;
+  put("asks", waiting, () => waiting ? el("div", {className: "askbar"}, sign("you"), el("b", {className: "grow"}, waiting === 1 ? "Claude is waiting for your permission" : "Claude is waiting for " + waiting + " answers"),
+    el("button", {className: "btn you", onclick: () => { $("askdlg").showModal(); $("askt").focus(); drawAskBar(); }}, "Answer now")) : []);
+}
+$("askdlg").onclose = () => { asks.forEach(p => later.add(p.id)); drawAskBar(); };
+function askCards() {
+  return asks.map(p => {
     const rest = {...p.input}, take = k => { const v = rest[k]; delete rest[k]; return v == null ? "" : String(v); };
     const job = jobs.find(j => j.id === p.job_id), body = [];
     let what = "use " + p.tool.replace(/^mcp__/, "").replaceAll("__", ": ");
@@ -214,8 +233,8 @@ function drawAsks() {
       el("button", {className: "btn you", onclick: () => send(true)}, "Allow once")].filter(Boolean);
     buttons.forEach(b => b.disabled = true); // so a click meant for something else cannot land here
     setTimeout(() => buttons.forEach(b => b.disabled = false), 700);
-    return el("section", {className: "askcard"}, el("div", {className: "askhead"}, el("div", {className: "grow"}, el("b", {}, "Claude wants to " + what), el("span", {className: "small"}, "For " + (job ? job.title : p.job_id) + ", in " + p.cwd)), buttons), body);
-  }));
+    return el("section", {className: "askcard"}, el("div", {}, el("b", {}, "Claude wants to " + what), el("div", {className: "small dim"}, "For " + (job ? job.title : p.job_id) + ", in " + p.cwd)), body, el("div", {className: "askacts"}, buttons));
+  });
 }
 
 // ---- overview: what needs a person, the numbers, then every ticket
@@ -284,7 +303,7 @@ function drawFlow(j, events, again) {
 async function act(path, body) {
   if (busy) return;
   busy = true; notice = "";
-  document.querySelectorAll("#job .btn, #asks .btn").forEach(b => b.disabled = true);
+  document.querySelectorAll("#job .btn, #askdlg .btn").forEach(b => b.disabled = true);
   try { await api(path, body); } catch (e) { notice = e.message; }
   busy = false; for (const k in drawn) delete drawn[k];
   refresh();
@@ -306,7 +325,7 @@ function drawNow(j, files, events) {
     if (j.status === "failed") return box("This ticket failed", null, el("button", {className: "btn main", onclick: () => act(url + "/retry", {})}, "Try again"), el("p", {className: "why pre mono"}, j.error || "Unknown error"));
     if (j.status === "spec_review") return box("The spec is ready for you", "Read it below. Claude starts building only when you approve.");
     if (j.status === "merge_review") return box("The code is ready for you", "Your checks and the AI review passed. Read the change, then decide.");
-    if (tone === "you") return box("Claude needs your permission", "Answer the question at the top of this page.");
+    if (tone === "you") return box("Claude needs your permission", "Claude carries on as soon as you answer.");
     if (tone === "run") return box(quiet ? NOTYET : says(label), null, j.activity_at && timer(j.activity_at, "clock"), quiet && el("div", {hidden: true, "data-late": j.activity_at}, resume("If Claude Code is not already working on this, open it in the software-factory folder and send:")));
     if (j.status === "done") return box("Merged into " + j.base_branch, "From ticket to merged code" + (first && end ? " in " + took(Math.floor((date(end.created_at) - date(first.created_at)) / 1000)) : "") + ".");
     if (j.status === "cancelled") return box("This ticket was cancelled", "Nothing was merged.");

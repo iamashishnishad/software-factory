@@ -1,5 +1,6 @@
 import json
 import logging
+import time
 from collections.abc import Callable
 from typing import Annotated
 
@@ -8,7 +9,7 @@ import typer
 from factory import service
 from factory.config import get_settings
 from factory.gitops import GitError
-from factory.models import Job
+from factory.models import GATES, Job
 from factory.store import Conflict, NotFound, Store
 
 app = typer.Typer(no_args_is_help=True, help="Ticket -> spec -> code -> checks -> review -> merge")
@@ -90,6 +91,24 @@ def diff(job_id: JobId) -> None:
 def approve(job_id: JobId) -> None:
     """Approve the spec (starts the build) or the code (merges it)."""
     line(attempt(lambda: store().approve(job_id)))
+
+
+@app.command()
+def wait(
+    job_id: JobId, hours: Annotated[float, typer.Option(min=0, help="Give up after this")] = 12
+) -> None:
+    """Wait until the user has decided on a job. It never decides anything itself."""
+    db = store()
+    first = attempt(lambda: db.get(job_id))
+    job, end = first, time.monotonic() + hours * 3600
+    # The time is compared too: a blocked merge comes straight back to the same gate.
+    while job.status in GATES and job.updated_at == first.updated_at:
+        if time.monotonic() >= end:
+            typer.echo(f"No decision on {job_id} yet. Stopped waiting.")
+            return
+        time.sleep(1)
+        job = attempt(lambda: db.get(job_id))
+    typer.echo(f"The user decided: {job_id} is now {job.status!r}. Call next_task to continue.")
 
 
 @app.command()
