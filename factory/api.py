@@ -6,11 +6,12 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
-from factory import service
+from factory import docs, service
 from factory.config import Settings
 from factory.gitops import GitError
 from factory.models import Event, Job
@@ -19,10 +20,16 @@ from factory.runner import AppRunner
 from factory.store import Conflict, NotFound, Store
 
 
+class DocIn(BaseModel):
+    name: str = Field(min_length=1, max_length=300)
+    text: str = Field(min_length=1, max_length=docs.MAX_TEXT)
+
+
 class TicketIn(BaseModel):
     repo: str
     title: str = Field(min_length=3, max_length=200)
     body: str = Field(default="", max_length=50_000)
+    docs: list[DocIn] = Field(default=[], max_length=10)
     base: str | None = None
     budget_usd: float | None = Field(default=None, gt=0, le=100)
 
@@ -118,7 +125,8 @@ def create_app(settings: Settings, store: Store, runner: AppRunner | None = None
         page = page.replace("__SCENE__", (here / "scene.js").read_text())
         policy = (
             f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'unsafe-inline'; "
-            "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+            "img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
+            "frame-ancestors 'none'"
         )
         headers = {"Content-Security-Policy": policy, "Cache-Control": "no-store"}
         return HTMLResponse(page, headers=headers)
@@ -135,7 +143,19 @@ def create_app(settings: Settings, store: Store, runner: AppRunner | None = None
 
     @app.post("/jobs", status_code=201, response_model=JobOut, dependencies=guard)
     def submit(t: TicketIn) -> Job:
-        return service.submit(settings, store, t.repo, t.title, t.body, t.base, t.budget_usd)
+        body = docs.join(t.body, [(d.name, d.text) for d in t.docs])
+        return service.submit(settings, store, t.repo, t.title, body, t.base, t.budget_usd)
+
+    @app.post("/docs-text", dependencies=guard)
+    async def read_doc(request: Request, name: str) -> dict[str, str]:
+        """The text of one uploaded file. Nothing is stored; the page sends it with the ticket."""
+        data = bytearray()
+        async for chunk in request.stream():
+            data += chunk
+            if len(data) > docs.MAX_FILE:
+                break  # docs.read refuses it
+        text = await run_in_threadpool(docs.read, name, bytes(data))
+        return {"name": docs.clean_name(name), "text": text}
 
     @app.get("/jobs", response_model=list[JobOut], dependencies=guard)
     def jobs() -> list[Job]:

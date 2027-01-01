@@ -22,6 +22,9 @@ def test_page_is_public_but_holds_no_data(kit):
     assert "__NONCE__" not in page.text
     assert "__SCENE__" not in page.text and "function makeScene" in page.text
     assert "frame-ancestors 'none'" in page.headers["content-security-policy"]
+    # The tab icon is part of the page, and the page's own rule lets the browser show it.
+    assert '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' in page.text
+    assert "img-src data:;" in page.headers["content-security-policy"]
     assert TestClient(create_app(kit.settings, kit.store)).get("/repos").status_code in (401, 403)
     assert client(kit).get("/repos").json() == ["demo"]
 

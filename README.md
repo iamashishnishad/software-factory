@@ -59,6 +59,7 @@ Each of them is Claude; the names only show who does what. They look busy only w
 - **See what they do.** Each name tag shows the file being read or changed, or what Claude says it is doing. The ticket keeps the full list.
 - **You decide at your desk.** Arjun brings you the spec and Mulan brings you the code. Nothing is built or merged until you approve. Claude has no approve tool, on purpose.
 - **Questions come to the page, not the chat.** Answer a spec's questions right under them. Permission questions, and questions in the middle of a step, pop up. If the page is closed, Claude Code asks for permissions in its own window.
+- **Add documents to a ticket.** Drop a PDF, a Word file (.docx) or a text file on the new ticket form. Claude gets the text, up to about 50 pages in total, but not the pictures. Scanned pages have no text.
 - **Big tickets get several agents at once.** The spec splits the work into 2 to 4 parts with separate files, and you approve the split with the spec. A lead agent combines the parts, then the checks and the review run on the result. This uses up your Claude plan faster.
 - **Run the app** on a finished ticket starts that version in a locked container with no internet, so you can try it before you approve. One app runs at a time.
 - **Stop** ends the running step, and **Start again** runs it from the beginning. Claude Code may finish the action it is on; press Esc there to interrupt it at once.
@@ -138,6 +139,7 @@ Known limits:
 | `factory/worker.py` | Worker loop, heartbeat, crash handling |
 | `factory/mcp_server.py`, `handoff.py` | Claude Code as the AI worker, over MCP |
 | `factory/ui.html`, `scene.js`, `watch.py` | The web page, its 3D studio, and the live file tracking behind it |
+| `factory/docs.py` | Reads the text of uploaded documents |
 | `factory/runner.py` | Runs the finished app so you can try it |
 | `factory/looking.py` | Notes which files Claude reads and searches, so the page can show it exploring |
 | `factory/permission.py` | Shows Claude's permission questions on the web page |
@@ -147,6 +149,49 @@ Known limits:
 Postgres is also the job queue, so there is no Redis to run.
 
 `make check` runs lint, types and tests. To test on Postgres, set `TEST_DATABASE_URL` to an **empty** database, because the tests drop its tables.
+
+## Feature tracker
+
+Update this list in the same change as the feature.
+
+**Done**
+
+| Feature | Since |
+|---|---|
+| Ticket to merged code, with two human approvals and up to 3 tries | 2026-12-30 |
+| Checks in a locked sandbox, and a separate AI review | 2026-12-30 |
+| Works with a Claude subscription, without an API key | 2026-12-30 |
+| One-command install and `make doctor` | 2027-01-01 |
+| Several agents at once on big tickets | 2027-01-01 |
+| Claude continues by itself after you approve | 2027-01-01 |
+| Stop a running step, and start it again | 2027-01-01 |
+| Run the finished app from the page | 2027-01-01 |
+| 3D studio that shows what each agent is doing | 2027-01-01 |
+| Claude's questions are answered on the page | 2027-01-01 |
+| New tickets start by themselves while Claude watches | 2027-01-01 |
+| Documents on a ticket: PDF, Word and text | 2027-01-01 |
+
+**Built, needs more testing**
+
+| Feature | What is missing |
+|---|---|
+| Permission questions in a pop-up | A full test with a real Claude Code session. So far a script played Claude Code |
+| Windows with WSL2 | Nobody has tried the install there yet |
+| The web page in Safari and Firefox | Tested only in Chrome |
+
+**Planned**
+
+| Feature | Priority |
+|---|---|
+| Add a repo from the web page | High |
+| Start a new project from an idea | High |
+| Ready-made setups for more languages, Node and TypeScript first | High |
+| GitHub issues in, pull requests out | Medium |
+| Claude Code builds in a container | Medium |
+| Team use with logins | Low |
+| Other AI models | Low |
+
+Want to help, or missing something? [Open an issue](https://github.com/iamashishnishad/software-factory/issues).
 
 ## Contributing
 

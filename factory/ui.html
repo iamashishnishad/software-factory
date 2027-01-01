@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Software Factory</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cstyle%3E.b{fill:%23111214}.w{fill:%23fff}@media(prefers-color-scheme:dark){.b{fill:%23f3f4f6}.w{fill:%23111214}.y{fill:%23d9a900}}%3C/style%3E%3Crect class='b' width='32' height='32' rx='8'/%3E%3Crect class='w' x='6' y='8' width='5' height='16' rx='1.5'/%3E%3Crect class='y' fill='%23ffd02e' x='13.5' y='8' width='5' height='16' rx='1.5'/%3E%3Crect class='w' x='21' y='8' width='5' height='16' rx='1.5'/%3E%3C/svg%3E">
 <script nonce="__NONCE__">
 { const t = localStorage.theme || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light"); document.documentElement.dataset.theme = t; }
 </script>
@@ -99,6 +100,7 @@ textarea,.field{border:1px solid var(--edge);border-radius:8px;background:var(--
 .askcard textarea,.qs textarea{width:100%;padding:10px 12px;border:1px solid var(--edge);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;font-size:14px;resize:vertical}.choices{display:grid;gap:8px}.choices .btn{justify-content:flex-start;text-align:left;white-space:normal;height:auto;min-height:40px;padding:8px 14px}.qs{display:grid;gap:14px;margin:12px 0;padding-left:20px}.qs textarea{margin-top:8px;display:block}
 .askcard pre{margin:0;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:11px 14px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:26vh;overflow:auto}.askcard pre.old{background:var(--del)}.askcard pre.fresh2{background:var(--add)}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}label{display:grid;gap:6px;margin:18px 0;font-weight:550}.field{width:100%;font-weight:400}
+#drop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px;border:1px dashed var(--edge);border-radius:10px}#drop.over{border-color:var(--run);background:var(--runbg)}#docs{flex-basis:100%;list-style:none;padding:0}#docs li{display:flex;align-items:center;gap:10px;min-height:36px}.doc{margin-top:12px;border:1px solid var(--line);border-radius:10px}.doc summary{display:list-item;list-style:disclosure-closed inside;padding:10px 14px;cursor:pointer;font-weight:550;overflow-wrap:anywhere}.doc[open] summary{list-style-type:disclosure-open}.doc p{max-height:420px;overflow:auto;padding:12px 14px;border-top:1px solid var(--line)}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);width:min(560px,92vw);padding:28px;box-shadow:var(--shadow)}dialog h2{font-size:26px}dialog::backdrop{background:#08090bb3}
 #toasts{position:fixed;right:20px;top:20px;display:grid;gap:10px;width:min(340px,90vw);z-index:5}.toast{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);padding:14px 16px;cursor:pointer;animation:drop .3s ease-out}.toast b{display:block}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
@@ -131,8 +133,11 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);c
 <label>Repo<select id="repo" class="field" required></select></label>
 <label>What should be built?<input id="title" class="field" required minlength="3" maxlength="200" placeholder="Add GET /users that lists all users"></label>
 <label>Details<textarea id="body-in" class="field" rows="5" maxlength="50000" placeholder="Inputs, outputs, rules, examples. More detail gives a better result."></textarea></label>
+<div id="drop"><input id="pick" type="file" multiple hidden accept=".pdf,.docx,.txt,.md,.markdown,.csv,.json,.yaml,.yml">
+<button type="button" id="attach" class="btn">Add documents</button><span class="small dim">or drop them here. PDF, Word or text.</span>
+<ul id="docs" aria-label="Documents" hidden></ul></div>
 <p id="formmsg" class="t-bad"></p>
-<div class="acts"><button type="button" id="close" class="btn">Close</button><button class="btn main">Create ticket</button></div>
+<div class="acts"><button type="button" id="close" class="btn">Close</button><button id="create" class="btn main">Create ticket</button></div>
 </form></dialog>
 <script nonce="__NONCE__">__SCENE__</script>
 <script nonce="__NONCE__">
@@ -514,7 +519,7 @@ function codeView(j, files, unfinished) {
 function specView(j) {
   const s = j.spec, part = (name, items, cls) => items && items.length ? el("div", {className: cls || ""}, el("h3", {}, name), el("ul", {}, items.map(i => el("li", {}, i)))) : null;
   return el("div", {className: "spec"}, s ? [el("p", {className: "lead"}, s.summary), j.status === "spec_review" && s.open_questions.length ? answers(j, s.open_questions) : part("Questions Claude had, and what it assumed", s.open_questions, ""), part("Built by " + (s.work_parts || []).length + " agents at the same time", (s.work_parts || []).map(p => [el("b", {}, p.name), ": " + p.task, el("div", {className: "mono dim"}, p.files.join(", "))])), part("Requirements", s.requirements), part("How we know it works", s.acceptance_criteria), part("Not included", s.out_of_scope)]
-    : el("p", {className: "dim"}, "Claude has not written the spec yet."), el("div", {}, el("h3", {}, "Your ticket"), el("p", {className: "pre"}, j.title + (j.body ? "\n\n" + j.body : ""))));
+    : el("p", {className: "dim"}, "Claude has not written the spec yet."), el("div", {}, el("h3", {}, "Your ticket"), ticketText(j)));
 }
 function drawTabs(j, events, diff, files, unfinished) {
   const again = () => { drawTabs(j, events, diff, files, unfinished); };
@@ -570,6 +575,12 @@ async function refresh() {
   }
 }
 function conn(text, tone) { if ($("conn").textContent !== text) { $("conn").replaceChildren(el("span", {}, text)); $("conn").className = "conn small " + tone; } }
+// The factory puts each document below the ticket, under a line with its name.
+function ticketText(j) {
+  const [own, ...rest] = ("\n\n" + j.body).split(/\n\n=== Document: (.+) ===\n/);
+  return [el("p", {className: "pre"}, j.title + (own.trim() ? "\n\n" + own.trim() : "")),
+    ...rest.flatMap((name, i) => i % 2 ? [] : el("details", {className: "doc"}, el("summary", {}, name), el("p", {className: "pre small"}, rest[i + 1])))];
+}
 function show(text) { if ($("msg").textContent !== text) $("msg").textContent = text; $("msg").hidden = !text; }
 const theme = t => { document.documentElement.dataset.theme = t; scene?.wake(); $("theme").replaceChildren(svg(t === "dark" ? "light" : "dark")); };
 theme(document.documentElement.dataset.theme);
@@ -580,9 +591,40 @@ $("new").onclick = async () => {
   catch (e) { show(e.message); }
 };
 $("close").onclick = () => $("dlg").close();
+// Documents are read as soon as they are chosen, so a problem shows before the ticket is sent.
+let docs = [], reading = 0;
+function drawDocs() {
+  $("docs").hidden = !docs.length;
+  $("docs").replaceChildren(...docs.map(d => el("li", {}, svg("file"), el("span", {className: "grow"}, d.name), el("span", {className: "small dim num"}, d.text.length.toLocaleString() + " characters"),
+    el("button", {type: "button", className: "btn bare", "aria-label": "Remove " + d.name, onclick: () => { docs = docs.filter(o => o !== d); drawDocs(); $("attach").focus(); }}, "Remove"))));
+  $("attach").textContent = reading ? "Reading…" : "Add documents"; $("create").disabled = reading > 0;
+}
+async function addDocs(files) {
+  const problems = [];
+  $("formmsg").textContent = ""; reading++; drawDocs();
+  for (const f of files) {
+    try {
+      if (docs.length >= 10) throw Error("A ticket can have 10 documents");
+      if (f.size > 1e7) throw Error(f.name + " is larger than 10 MB");
+      const r = await fetch("/docs-text?name=" + encodeURIComponent(f.name), {method: "POST", body: f, headers: {Authorization: "Bearer " + (sessionStorage.token || "")}});
+      if (r.status === 404 || r.status === 405) throw Error("Stop `make ui` and start it again to use documents.");
+      const got = await r.json().catch(() => ({}));
+      if (!r.ok) throw Error(typeof got.detail === "string" ? got.detail : f.name + " could not be read");
+      docs = [...docs.filter(d => d.name !== got.name), got];
+      if (!$("title").value.trim()) $("title").value = got.name.replace(/\.\w+$/, "").replace(/[-_]+/g, " ");
+    } catch (e) { problems.push(e.message); }
+  }
+  reading--; drawDocs(); $("formmsg").textContent = [...new Set(problems)].join(". ");
+}
+$("attach").onclick = () => $("pick").click();
+$("pick").onchange = () => { const files = [...$("pick").files]; $("pick").value = ""; addDocs(files); };
+// A file dropped beside the box must not replace the page.
+$("dlg").ondragover = ev => { ev.preventDefault(); $("drop").classList.add("over"); };
+$("dlg").ondragleave = ev => { if (!$("dlg").contains(ev.relatedTarget)) $("drop").classList.remove("over"); };
+$("dlg").ondrop = ev => { ev.preventDefault(); $("drop").classList.remove("over"); if (ev.dataTransfer.files.length) addDocs([...ev.dataTransfer.files]); };
 $("form").onsubmit = async ev => {
   ev.preventDefault();
-  try { const made = await api("/jobs", {repo: $("repo").value, title: $("title").value, body: $("body-in").value}); $("form").reset(); $("dlg").close(); choose(made.id); }
+  try { const made = await api("/jobs", {repo: $("repo").value, title: $("title").value, body: $("body-in").value, ...(docs.length && {docs})}); $("form").reset(); docs = []; drawDocs(); $("dlg").close(); choose(made.id); }
   catch (e) { $("formmsg").textContent = e.message; }
 };
 (async function loop() { await refresh(); setTimeout(loop, 1500); })();
