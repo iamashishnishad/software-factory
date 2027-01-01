@@ -4,7 +4,7 @@ import time
 from datetime import timedelta
 
 import pytest
-from sqlalchemy import update
+from sqlalchemy import event, update
 from test_ui import client
 
 from factory import permission, service
@@ -96,3 +96,22 @@ def test_cannot_answer_when_claude_stopped_waiting(kit, job):
     assert kit.store.open_permissions() == []
     with pytest.raises(Conflict):
         kit.store.answer_permission(asked, True)
+
+
+def test_listing_questions_uses_one_connection_at_a_time(kit, job):
+    """Two at once can block each other for good while Claude writes."""
+    kit.store.ask_permission(job, "Bash", {"command": "ls"}, "/")
+    out, most = 0, 0
+
+    def taken(*_):
+        nonlocal out, most
+        out += 1
+        most = max(most, out)
+
+    def given_back(*_):
+        nonlocal out
+        out -= 1
+
+    event.listen(kit.store.engine, "checkout", taken)
+    event.listen(kit.store.engine, "checkin", given_back)
+    assert len(kit.store.open_permissions()) == 1 and most == 1

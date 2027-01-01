@@ -313,13 +313,11 @@ class Store:
             ).scalar_one()
 
     def open_permissions(self) -> list[Permission]:
+        held = self.held()  # before the next session: two at once can block each other
         with self.session() as s:
-            found = s.scalars(
-                select(Permission).where(*self._waiting()).order_by(Permission.created_at)
-            )
-            held = self.held()
+            query = select(Permission).where(*self._waiting()).order_by(Permission.created_at)
             # A question belongs to the running step, so it goes when the step is stopped.
-            return [p for p in found if p.tool != QUESTION or p.job_id in held]
+            return [p for p in s.scalars(query) if p.tool != QUESTION or p.job_id in held]
 
     def answer_question(self, question_id: str, text: str) -> None:
         with self.session.begin() as s:
