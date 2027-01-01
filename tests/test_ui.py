@@ -20,6 +20,7 @@ def test_page_is_public_but_holds_no_data(kit):
     assert page.status_code == 200
     assert "Secret plan" not in page.text and kit.settings.api_token not in page.text
     assert "__NONCE__" not in page.text
+    assert "__SCENE__" not in page.text and "function makeScene" in page.text
     assert "frame-ancestors 'none'" in page.headers["content-security-policy"]
     assert TestClient(create_app(kit.settings, kit.store)).get("/repos").status_code in (401, 403)
     assert client(kit).get("/repos").json() == ["demo"]

@@ -4,13 +4,16 @@ from collections.abc import Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from sqlalchemy import Engine, case, create_engine, or_, select, update
+from sqlalchemy import Engine, and_, case, create_engine, or_, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from factory.models import GATES, RUNNABLE, Event, Job, Permission, Status, now
 
 MAX_CLAIMS = 3
 STOPPED = "Stopped by you"  # a failed job with this error was stopped; the page checks for it
+
+
+QUESTION = "Question"  # a Permission row that wants words, not a yes or no
 
 
 class Conflict(Exception):
@@ -49,6 +52,17 @@ class Store:
     def events(self, job_id: str) -> list[Event]:
         with self.session() as s:
             return [*s.scalars(select(Event).where(Event.job_id == job_id).order_by(Event.id))]
+
+    def latest(self, job_ids: list[str], limit: int = 12) -> dict[str, list[Event]]:
+        """The newest notes, files and looks of the step each job is in, oldest first."""
+        out = {}
+        with self.session() as s:
+            for job in s.scalars(select(Job).where(Job.id.in_(job_ids))):
+                kinds = Event.kind.in_(("note", "file", "look"))
+                new = Event.created_at >= (job.activity_at or job.created_at)
+                query = select(Event).where(Event.job_id == job.id, kinds, new)
+                out[job.id] = [*s.scalars(query.order_by(Event.id.desc()).limit(limit))][::-1]
+        return out
 
     def held(self) -> list[str]:
         """Ids of jobs a live worker is on, oldest first."""
@@ -303,13 +317,38 @@ class Store:
             found = s.scalars(
                 select(Permission).where(*self._waiting()).order_by(Permission.created_at)
             )
-            return [*found]
+            held = self.held()
+            # A question belongs to the running step, so it goes when the step is stopped.
+            return [p for p in found if p.tool != QUESTION or p.job_id in held]
+
+    def answer_question(self, question_id: str, text: str) -> None:
+        with self.session.begin() as s:
+            waiting = (Permission.id == question_id, Permission.tool == QUESTION, *self._waiting())
+            p = s.scalar(select(Permission).where(*waiting).with_for_update())
+            if p is None:
+                raise Conflict("Claude is not waiting for this answer any more")
+            p.status, p.input = "allowed", {**p.input, "answer": text}
+            detail = f"{p.input['question']}\n\nYour answer: {text}"
+            s.add(Event(job_id=p.job_id, kind="answered", detail=detail))
+
+    def question_answer(self, question_id: str, job_id: str) -> str | None:
+        """The user's answer, or None while there is none. Also shows that Claude still waits."""
+        with self.session() as s:
+            p = s.get(Permission, question_id)
+            if p is None or p.tool != QUESTION or p.job_id != job_id:
+                raise NotFound("No such question in this job")
+        self.permission_status(question_id)
+        return p.input.get("answer")
 
     def answer_permission(self, permission_id: str, allow: bool, all_edits: bool = False) -> None:
         with self.session.begin() as s:
             row = s.execute(
                 update(Permission)
-                .where(Permission.id == permission_id, *self._waiting())
+                .where(
+                    Permission.id == permission_id,
+                    Permission.tool != QUESTION,
+                    *self._waiting(),
+                )
                 .values(
                     status="allowed" if allow else "denied",
                     all_edits=allow and all_edits,
@@ -335,5 +374,9 @@ class Store:
     @staticmethod
     def _waiting() -> tuple[Any, ...]:
         """Still open, and the hook behind it is alive."""
-        alive = now() - timedelta(seconds=10)
-        return (Permission.status == "pending", Permission.seen_at > alive)
+        hook, question = now() - timedelta(seconds=10), now() - timedelta(minutes=3)
+        alive = or_(
+            Permission.seen_at > hook,  # between two calls Claude is quiet for a moment
+            and_(Permission.tool == QUESTION, Permission.seen_at > question),
+        )
+        return (Permission.status == "pending", alive)

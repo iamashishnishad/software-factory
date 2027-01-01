@@ -9,8 +9,8 @@
 </script>
 <style>
 /* Yellow always means "a person decides". Blue means "Claude is working". Nothing else uses them. */
-:root{color-scheme:light;--bg:#fff;--side:#f6f6f4;--panel:#fff;--sunk:#f7f7f5;--hover:#efefec;--text:#111214;--dim:#62656b;--line:#e5e5e1;--edge:#d3d3ce;--ink:#111214;--onink:#fff;--run:#2355d8;--runbg:#eaf0ff;--ok:#16754a;--okbg:#e2f4ea;--bad:#bd2f22;--badbg:#fdebe8;--you:#ffd02e;--onyou:#1d1800;--youbg:#fff7d6;--youline:#e3b200;--add:#e6f6ec;--del:#fdecea;--kw:#8a3fa0;--str:#1c6e3c;--num:#a34a00;--com:#6a6f76;--fn:#0b5c9e;--shadow:0 1px 2px #1112140a,0 12px 32px -12px #11121426;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
-[data-theme=dark]{color-scheme:dark;--bg:#0c0d0f;--side:#111214;--panel:#141518;--sunk:#101113;--hover:#1c1e22;--text:#f3f4f6;--dim:#9a9ea7;--line:#25272b;--edge:#3a3d43;--ink:#f3f4f6;--onink:#0c0d0f;--run:#86a9ff;--runbg:#172242;--ok:#63cf90;--okbg:#12291c;--bad:#ff9187;--badbg:#35191a;--youbg:#2b2409;--youline:#a88608;--add:#11291b;--del:#351a1a;--kw:#d3a0e6;--str:#8bd6a4;--num:#f0ab74;--com:#8d929b;--fn:#82bff2;--shadow:0 1px 2px #0008,0 16px 40px -12px #000a}
+:root{color-scheme:light;--bg:#fff;--side:#f6f6f4;--panel:#fff;--sunk:#f7f7f5;--hover:#efefec;--text:#111214;--dim:#62656b;--line:#e5e5e1;--edge:#d3d3ce;--ink:#111214;--onink:#fff;--run:#2355d8;--runbg:#eaf0ff;--ok:#16754a;--okbg:#e2f4ea;--bad:#bd2f22;--badbg:#fdebe8;--floor1:#fafbfc;--floor2:#e3e6ea;--you:#ffd02e;--onyou:#1d1800;--youbg:#fff7d6;--youline:#e3b200;--add:#e6f6ec;--del:#fdecea;--kw:#8a3fa0;--str:#1c6e3c;--num:#a34a00;--com:#6a6f76;--fn:#0b5c9e;--shadow:0 1px 2px #1112140a,0 12px 32px -12px #11121426;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+[data-theme=dark]{color-scheme:dark;--bg:#0c0d0f;--side:#111214;--panel:#141518;--sunk:#101113;--hover:#1c1e22;--text:#f3f4f6;--dim:#9a9ea7;--line:#25272b;--edge:#3a3d43;--ink:#f3f4f6;--onink:#0c0d0f;--run:#86a9ff;--runbg:#172242;--ok:#63cf90;--okbg:#12291c;--bad:#ff9187;--badbg:#35191a;--floor1:#22252b;--floor2:#121317;--youbg:#2b2409;--youline:#a88608;--add:#11291b;--del:#351a1a;--kw:#d3a0e6;--str:#8bd6a4;--num:#f0ab74;--com:#8d929b;--fn:#82bff2;--shadow:0 1px 2px #0008,0 16px 40px -12px #000a}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;height:100dvh;display:grid;grid-template-columns:272px minmax(0,1fr);background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,textarea,select{font:inherit;color:inherit}h1,h2,h3,p,ul{margin:0}
@@ -38,10 +38,19 @@ nav{flex:1;min-height:0;overflow:auto;margin:0 -4px;padding:0 4px}nav h3{padding
 #body{min-width:0;min-height:0;display:flex;flex-direction:column}
 #msg{background:var(--badbg);color:var(--bad);padding:10px 32px;font-weight:550}
 main{flex:1;min-height:0}
+/* the 3D line */
+.scene{position:relative;width:100%;height:100%}.scene canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.spot{position:absolute;left:0;top:0;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:550;white-space:pre;color:var(--dim);pointer-events:none}.spot.you{background:var(--you);color:var(--onyou)}
+.tag{position:absolute;left:0;top:0;display:grid;justify-items:center;max-width:210px;padding:2px 8px;border-radius:9px;font-size:12px;line-height:1.35;color:var(--dim);white-space:nowrap;pointer-events:none}.tag{background:color-mix(in srgb,var(--bg) 88%,transparent)}.tag b{font-weight:600}.tag span{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;text-align:center}.doing{display:block;overflow-wrap:anywhere}#now .doing b{display:inline;margin-right:8px;color:var(--run);font-size:inherit;letter-spacing:0}.looks{margin:0;padding:10px 16px 12px 46px;display:grid;gap:6px;background:var(--sunk);color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.tag.small{padding:2px 8px!important}.tag span:empty,.tag.small span{display:none}.tag:is(.run,.you,.idle){padding:5px 11px 6px;background:var(--bg);color:var(--dim);box-shadow:0 2px 10px rgb(0 0 0/.14)}.tag:is(.run,.you,.idle) b{color:var(--ink);font-size:13px}.tag.run span{color:var(--run)}.tag.you{background:var(--you)!important;color:var(--onyou)!important}.tag.you b{color:var(--onyou)!important}
+.tip{position:absolute;left:0;top:0;z-index:2;max-width:260px;padding:7px 11px;border-radius:8px;background:var(--ink);color:var(--onink);font-size:13px;font-weight:550;pointer-events:none}
+.floor{position:relative;border-radius:24px;background:radial-gradient(120% 90% at 70% 15%,var(--floor1),var(--floor2));overflow:hidden}
+#hero{position:relative;z-index:1;padding:40px 44px 0;pointer-events:none}#hero .btn{pointer-events:auto}#line3d:not(:empty){height:clamp(320px,50vh,540px);margin-top:-70px}#line3d:empty{height:40px}
+#job3d:not(:empty){height:310px;border-bottom:1px solid var(--line);background:radial-gradient(90% 120% at 50% 0,var(--floor1),var(--floor2))}
 /* overview */
-#board{overflow:auto;padding:64px 40px 56px}#board>*{max-width:1120px;margin-inline:auto}
+#board{overflow:auto;padding:20px 24px 56px}#board>*{max-width:1400px;margin-inline:auto}
 .hero .btn{font-size:15px;min-height:40px;padding:0 18px;margin-top:6px}.hero p{margin-top:14px;font-size:17px;color:var(--dim);max-width:60ch}
-.figs{display:grid;grid-template-columns:repeat(4,1fr);margin:44px auto 52px;border-block:1px solid var(--line)}.figs div{padding:20px 20px 22px}.figs div+div{border-left:1px solid var(--line)}.figs div:first-child{padding-left:0}.figs dt{color:var(--dim)}.figs dd{margin:4px 0 0;font-size:32px;line-height:1.15;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#rest{padding:0 20px}.figs{display:grid;grid-template-columns:repeat(4,1fr);margin:12px auto 36px;border-bottom:1px solid var(--line)}.figs div{padding:20px 20px 22px}.figs div+div{border-left:1px solid var(--line)}.figs div:first-child{padding-left:0}.figs dt{color:var(--dim)}.figs dd{margin:4px 0 0;font-size:32px;line-height:1.15;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .sect{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.sect h3{font-size:16px}
 .list{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
 .ticket{display:grid;grid-template-columns:20px minmax(0,1fr) 168px 190px 84px;align-items:center;gap:16px;width:100%;text-align:left;border:0;background:none;padding:15px 18px;cursor:pointer}.ticket+.ticket{border-top:1px solid var(--line)}.ticket:hover{background:var(--sunk)}.ticket:focus-visible{outline-offset:-2px}
@@ -87,6 +96,7 @@ textarea,.field{border:1px solid var(--edge);border-radius:8px;background:var(--
 #asks:empty{display:none}#asks{flex:none;padding:16px 40px 0}.askbar{max-width:1200px;margin:auto;display:flex;align-items:center;gap:12px;border:1px solid var(--youline);background:var(--youbg);border-radius:12px;padding:10px 12px 10px 16px}
 #askdlg{width:min(720px,94vw);max-height:90dvh;overflow:auto;border-top:4px solid var(--you)}#askdlg[open]{animation:pop .2s ease-out}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}.pophead{display:flex;align-items:center;gap:12px;margin-bottom:18px}#askt:focus{outline:none}#askdlg .acts{margin-top:14px}
 .askcard{display:grid;gap:12px}.askcard+.askcard{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}.askcard b{font-size:16px;letter-spacing:-.01em}.askacts{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.askcard textarea,.qs textarea{width:100%;padding:10px 12px;border:1px solid var(--edge);border-radius:9px;background:var(--panel);color:var(--text);font:inherit;font-size:14px;resize:vertical}.choices{display:grid;gap:8px}.choices .btn{justify-content:flex-start;text-align:left;white-space:normal;height:auto;min-height:40px;padding:8px 14px}.qs{display:grid;gap:14px;margin:12px 0;padding-left:20px}.qs textarea{margin-top:8px;display:block}
 .askcard pre{margin:0;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:11px 14px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:26vh;overflow:auto}.askcard pre.old{background:var(--del)}.askcard pre.fresh2{background:var(--add)}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}label{display:grid;gap:6px;margin:18px 0;font-weight:550}.field{width:100%;font-weight:400}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);width:min(560px,92vw);padding:28px;box-shadow:var(--shadow)}dialog h2{font-size:26px}dialog::backdrop{background:#08090bb3}
@@ -94,7 +104,7 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);c
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
 @media(max-width:1180px){.cols2{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.ticket{grid-template-columns:20px minmax(0,1fr) 120px 170px}.ticket .when{display:none}}
 @media(max-width:860px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}header{flex-direction:row;align-items:center;gap:8px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line)}nav{display:none}.brand{margin-right:auto}#new{margin:0}.foot{border:0;padding:0;gap:4px}
-#board,#scroll{padding:30px 16px 40px}#gate{padding:0 12px 12px}#asks{padding:12px 12px 0}#askdlg{padding:20px}h1{font-size:34px}h2{font-size:26px}.hero p{font-size:16px}
+#scroll{padding:30px 16px 40px}#board{padding:12px 12px 40px}#rest{padding:0 6px}#hero{padding:26px 22px 0}#line3d:not(:empty){height:330px;margin-top:-10px}#job3d:not(:empty){height:250px}#gate{padding:0 12px 12px}#asks{padding:12px 12px 0}#askdlg{padding:20px}h1{font-size:34px}h2{font-size:26px}.hero p{font-size:16px}
 .figs{grid-template-columns:1fr 1fr;margin:28px auto 36px}.figs div,.figs div:first-child{padding:14px 12px}.figs div:nth-child(odd){border-left:0;padding-left:0}.figs div:nth-child(n+3){border-top:1px solid var(--line)}.figs dd{font-size:26px}.steps{grid-template-columns:1fr;gap:22px}
 .ticket{grid-template-columns:20px minmax(0,1fr);gap:8px 12px;padding:14px}.ticket .mini,.ticket .word{grid-column:2}}
 @media(max-width:700px){.conn span,.hide-s{display:none}.status{flex-wrap:wrap;padding:18px}.status>div:first-child{flex-basis:100%}.clock{font-size:34px}
@@ -110,8 +120,8 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);c
 <div id="body">
 <div id="msg" role="alert" hidden></div>
 <div id="asks"></div>
-<main id="board" hidden></main>
-<main id="job" hidden><div id="scroll"><div id="top"></div><section class="stage" aria-label="Progress"><div id="now"></div><div id="flow"></div></section><div id="app"></div>
+<main id="board" hidden><section class="floor"><div id="hero"></div><div id="line3d"></div></section><div id="rest"></div></main>
+<main id="job" hidden><div id="scroll"><div id="top"></div><section class="stage" aria-label="Progress"><div id="now"></div><div id="job3d"></div><div id="flow"></div></section><div id="app"></div>
 <div class="cols2"><div><div id="tabs"></div><div id="pane"></div></div><aside><div id="files"></div><div id="checks"></div><div id="facts"></div></aside></div></div><div id="gate"></div></main>
 </div>
 <div id="toasts" role="status"></div>
@@ -124,6 +134,7 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);c
 <p id="formmsg" class="t-bad"></p>
 <div class="acts"><button type="button" id="close" class="btn">Close</button><button class="btn main">Create ticket</button></div>
 </form></dialog>
+<script nonce="__NONCE__">__SCENE__</script>
 <script nonce="__NONCE__">
 "use strict";
 const $ = id => document.getElementById(id);
@@ -136,7 +147,7 @@ function el(tag, props, ...kids) {
   n.append(...kids.flat().filter(k => k != null && k !== false));
   return n;
 }
-const PATHS = {halt: "M5 5h6v6H5z", grid: "M2.500 2.500h4v4h-4zM9.500 2.500h4v4h-4zM2.500 9.500h4v4h-4zM9.500 9.500h4v4h-4z", pen: "M3 13l.7-3L10.500 3.200l2.300 2.300L6 12.300zM9 4.700l2.300 2.300", code: "M5.500 4.500L2 8l3.500 3.500M10.500 4.500L14 8l-3.500 3.500", merge: "M4.500 5.500v5M4.500 5.500a1.500 1.500 0 1 0 0-3a1.500 1.500 0 0 0 0 3M4.500 13.500a1.500 1.500 0 1 0 0-3a1.500 1.500 0 0 0 0 3M11.500 9.500a1.500 1.500 0 1 0 0-3a1.500 1.500 0 0 0 0 3M4.500 5.500c.5 2 2.500 2.500 5.500 2.500", flag: "M4 14V2.500h8L10 5.500l2 3H4", ok: "M3.5 8.5l3 3 6-7", bad: "M4.5 4.5l7 7M11.5 4.5l-7 7", you: "M8 8a2.6 2.6 0 1 0 0-5.200a2.6 2.6 0 0 0 0 5.200M3 13.500c.6-2.400 2.500-3.500 5-3.500s4.400 1.100 5 3.500", file: "M4 2.500h5l3 3v8H4zM9 2.500v3h3", note: "M3 4h10v7H7l-3 2.500V11H3z", go: "M6 3.500l4.500 4.500L6 12.500",
+const PATHS = {look: "M7 11.500a4.500 4.500 0 1 0 0-9a4.500 4.500 0 0 0 0 9M10.300 10.300L13.500 13.500", halt: "M5 5h6v6H5z", grid: "M2.500 2.500h4v4h-4zM9.500 2.500h4v4h-4zM2.500 9.500h4v4h-4zM9.500 9.500h4v4h-4z", pen: "M3 13l.7-3L10.500 3.200l2.300 2.300L6 12.300zM9 4.700l2.300 2.300", code: "M5.500 4.500L2 8l3.500 3.500M10.500 4.500L14 8l-3.500 3.500", merge: "M4.500 5.500v5M4.500 5.500a1.500 1.500 0 1 0 0-3a1.500 1.500 0 0 0 0 3M4.500 13.500a1.500 1.500 0 1 0 0-3a1.500 1.500 0 0 0 0 3M11.500 9.500a1.500 1.500 0 1 0 0-3a1.500 1.500 0 0 0 0 3M4.500 5.500c.5 2 2.500 2.500 5.500 2.500", flag: "M4 14V2.500h8L10 5.500l2 3H4", ok: "M3.5 8.5l3 3 6-7", bad: "M4.5 4.5l7 7M11.5 4.5l-7 7", you: "M8 8a2.6 2.6 0 1 0 0-5.200a2.6 2.6 0 0 0 0 5.200M3 13.500c.6-2.400 2.500-3.500 5-3.500s4.400 1.100 5 3.500", file: "M4 2.500h5l3 3v8H4zM9 2.500v3h3", note: "M3 4h10v7H7l-3 2.500V11H3z", go: "M6 3.500l4.500 4.500L6 12.500",
   light: "M8 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M8 1.500v1M8 13.500v1M1.500 8h1M13.500 8h1M3.400 3.400l.7.7M11.900 11.900l.7.7M12.600 3.400l-.7.7M4.100 11.900l-.7.7", dark: "M13 9.500A5.500 5.500 0 0 1 6.500 3a5.500 5.500 0 1 0 6.500 6.500", wait: "M8 4.500V8l2.500 1.500M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12"};
 function svg(name, cls) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path");
@@ -170,7 +181,7 @@ const ago = s => { const d = (Date.now() - date(s)) / 1000; return d < 60 ? "jus
 const GATE = ["spec_review", "merge_review"], OVER = ["done", "failed", "cancelled"];
 const FLOW = [["spec", "Write spec"], ["spec_review", "Approve spec"], ["build", "Build and check"], ["merge_review", "Approve code"], ["merge", "Merge"], ["done", "Done"]];
 const PARTS = ["app", "top", "flow", "now", "files", "checks", "facts", "tabs", "pane", "gate"];
-let jobs = [], live = [], selected = location.hash.slice(1) || sessionStorage.job || null, tab = "activity", tabFor = "", step = null, showAll = false, busy = false, notice = "";
+let jobs = [], live = [], doing = {}, selected = location.hash.slice(1) || sessionStorage.job || null, tab = "activity", tabFor = "", step = null, showAll = false, busy = false, notice = "";
 const toggled = new Map(), known = new Map(), diffs = {}; // folds the user moved; last seen status; finished diffs
 const NOTYET = "Waiting for Claude’s first update";
 let quietJob = "", freshAfter = Infinity, asks = []; // asks: what Claude waits to be allowed to do
@@ -181,7 +192,7 @@ function state(j) { // [tone, label]
   if (j.status === "cancelled") return ["", "Cancelled"];
   if (j.status === "spec_review") return ["you", "Approve the spec"];
   if (j.status === "merge_review") return ["you", "Approve the code"];
-  if (asks.some(p => p.job_id === j.id)) return ["you", "Needs your permission"];
+  const open = asks.filter(p => p.job_id === j.id); if (open.length) return ["you", wants(open).replace(/^./, c => c.toUpperCase())];
   if (live.includes(j.id)) return ["run", j.activity || "Starting"];
   return ["idle", j.status === "merge" ? "Waiting to merge" : "Waiting for Claude"];
 }
@@ -206,7 +217,7 @@ addEventListener("popstate", () => choose(location.hash.slice(1) || null, true))
 const later = new Set(); // questions the user put off; only a new one opens the pop-up again
 function drawAsks() {
   const box = $("askdlg");
-  put("askbody", [asks.map(p => p.id), notice], () => [el("div", {className: "pophead"}, sign("you"), el("h2", {id: "askt", tabIndex: -1}, asks.length > 1 ? "Claude has " + asks.length + " questions" : "Claude needs your permission")),
+  put("askbody", [asks.map(p => p.id), notice], () => [el("div", {className: "pophead"}, sign("you"), el("h2", {id: "askt", tabIndex: -1}, asks.length > 1 ? "Claude has " + asks.length + " questions" : "Claude " + wants(asks))),
     notice && el("p", {className: "t-bad", role: "alert"}, notice), ...askCards(),
     el("div", {className: "acts"}, el("button", {className: "btn bare", onclick: () => box.close()}, "Answer later"))]);
   if (!asks.length) { later.clear(); if (box.open) box.close(); }
@@ -216,12 +227,20 @@ function drawAsks() {
 }
 function drawAskBar() {
   const waiting = $("askdlg").open ? 0 : asks.length;
-  put("asks", waiting, () => waiting ? el("div", {className: "askbar"}, sign("you"), el("b", {className: "grow"}, waiting === 1 ? "Claude is waiting for your permission" : "Claude is waiting for " + waiting + " answers"),
+  put("asks", waiting, () => waiting ? el("div", {className: "askbar"}, sign("you"), el("b", {className: "grow"}, waiting === 1 ? "Claude " + wants(asks) : "Claude is waiting for " + waiting + " answers"),
     el("button", {className: "btn you", onclick: () => { $("askdlg").showModal(); $("askt").focus(); drawAskBar(); }}, "Answer now")) : []);
 }
 $("askdlg").onclose = () => { asks.forEach(p => later.add(p.id)); drawAskBar(); };
+const wants = list => list.every(p => p.tool === "Question") ? "has a question" : "needs your permission";
+function questionCard(p) {
+  const job = jobs.find(j => j.id === p.job_id), text = el("textarea", {rows: 2, maxLength: 5000, "data-k": "answer" + p.id, placeholder: "Write your answer", "aria-label": "Your answer"});
+  const send = words => words.trim() ? act("/questions/" + p.id, {text: words}) : text.focus();
+  return el("section", {className: "askcard"}, el("div", {}, el("b", {className: "pre"}, p.input.question), el("div", {className: "small dim"}, "For " + (job ? job.title : p.job_id))),
+    (p.input.options || []).length ? el("div", {className: "choices"}, p.input.options.map(o => el("button", {className: "btn", onclick: () => send(o)}, o))) : null, text, el("div", {className: "askacts"}, el("button", {className: "btn you", onclick: () => send(text.value)}, "Send answer")));
+}
 function askCards() {
   return asks.map(p => {
+    if (p.tool === "Question") return questionCard(p);
     const rest = {...p.input}, take = k => { const v = rest[k]; delete rest[k]; return v == null ? "" : String(v); };
     const job = jobs.find(j => j.id === p.job_id), body = [];
     let what = "use " + p.tool.replace(/^mcp__/, "").replaceAll("__", ": ");
@@ -245,8 +264,43 @@ function mini(j) { // the six steps as a small bar
   const at = stepOf(j), tone = state(j)[0];
   return el("span", {className: "mini", "aria-hidden": "true"}, FLOW.map((_, i) => el("i", {className: i < at || j.status === "done" ? "past" : i === at ? tone : ""})));
 }
+const scene = makeScene(id => choose(id)); // null where the browser has no WebGL2
+// The team. Each name is Claude doing one kind of work: one writes specs, four build, one reviews.
+const TEAM = ["Arjun", "Leonidas", "Tomoe", "Ragnar", "Boudica", "Mulan"];
+const split = j => j.status === "build" && j.attempt === 1 && !j.head_sha && j.spec?.work_parts || []; // only the first try is split; fixes are made by one
+// The last thing Claude did in this step; for one of several agents, only what touched their own files.
+const lastDone = (j, files) => (doing[j.id] || []).findLast(e => !files || files.some(f => e.detail.includes(f)));
+function teamAt(list) { // who works on what, from the real state of the tickets
+  const team = TEAM.map(name => ({name, tone: "", doing: ""})), rank = {run: 3, you: 2, idle: 1};
+  const give = (i, j, tone, doing, bring, now) => { if ((rank[tone] || 0) > (rank[team[i].tone] || 0)) team[i] = {name: TEAM[i], tone, doing: tone === "run" && now ? now.detail.split("  +")[0] : doing, job: j.id, bring: !!bring, reading: tone === "run" && now?.kind === "look"}; };
+  for (const j of list) {
+    const now = lastDone(j), act = j.activity || "", open = state(j)[0];
+    const tone = open === "run" && !now && act.startsWith("Claude: ") ? "idle" : open, // no Claude session has taken this step yet
+       ask = tone === "you" && state(j)[1], idle = tone === "idle" && "Waiting for Claude";
+    if (j.status === "spec") give(0, j, tone, ask || idle || "Writing the spec", false, now);
+    else if (j.status === "spec_review") give(0, j, tone, "Brings you the spec", true);
+    else if (j.status === "merge_review") give(5, j, tone, "Brings you the code", true);
+    else if (j.status === "merge") give(5, j, tone, idle || "Merging");
+    else if (j.status === "build") {
+      if (/review/i.test(act)) { give(5, j, tone, ask || "Reviewing the code", false, now); continue; }
+      const parts = split(j), free = [1, 2, 3, 4].filter(i => !team[i].tone);
+      if (parts.length) parts.slice(0, free.length).forEach((p, k) => give(free[k], j, tone, ask && k ? p.name : ask || idle || p.name, false, lastDone(j, p.files)));
+      else if (free.length) give(free[0], j, tone, ask || idle || (/check/i.test(act) ? "Running the checks" : "Writing the code"), false, /check/i.test(act) ? null : now);
+    }
+  }
+  return team;
+}
+function drawScene(j) { // the same tickets in 3D: all of them, or only the one that is open
+  if (!scene) return;
+  const some = (j ? [j] : jobs).filter(x => x.status !== "cancelled");
+  scene.show($(j ? "job3d" : "line3d"), some.map(x => ({id: x.id, title: x.title, step: stepOf(x), tone: state(x)[0]})), teamAt(jobs).map(a => !j || a.job === j.id ? a : {name: a.name, tone: "", doing: ""}), some.filter(x => GATE.includes(x.status)).length, j ? stepOf(j) : null);
+}
 function drawBoard() {
-  put("board", [jobs.map(j => [j.id, j.title, state(j), j.activity_at, ago(j.updated_at)])], () => {
+  const data = [jobs.map(j => [j.id, j.title, state(j), j.activity_at, ago(j.updated_at)])];
+  put("hero", data, () => boardParts()[0]); put("rest", data, () => boardParts()[1]);
+  drawScene();
+}
+function boardParts() {
     if (!jobs.length) return [el("div", {className: "hero"}, el("h1", {}, "Turn your first ticket into merged code"), el("p", {}, "Describe what you want. Claude writes the spec, the code and the tests. Nothing is built or merged until you say yes."),
       el("p", {}, el("button", {className: "btn main", onclick: () => $("new").click()}, "Create a ticket"))),
       el("ul", {className: "steps"}, [["note", "", "Write a ticket", "One sentence is enough. Details give a better result."], ["you", "you", "Approve the spec", "Read what will be built before any code is written."], ["you", "you", "Approve the code", "Read tested and reviewed code, then merge it."]].map(([icon, tone, name, text]) =>
@@ -259,12 +313,11 @@ function drawBoard() {
     const first = need[0], rank = {you: 0, run: 1, halt: 2, bad: 2, idle: 3}, sorted = jobs.slice().sort((a, b) => (rank[state(a)[0]] ?? 4) - (rank[state(b)[0]] ?? 4));
     return [el("div", {className: "hero"}, el("h1", {}, head), first ? el("p", {}, state(first)[1] + " for “" + first.title + "” to keep it moving.") : el("p", {}, failed ? failed + (failed === 1 ? " ticket" : " tickets") + " failed and can be tried again." : "You will be asked before anything is built and before anything is merged."),
       first && el("p", {}, el("button", {className: "btn you", "data-k": "first", onclick: () => choose(first.id)}, "Review now"))),
-      el("dl", {className: "figs"}, figures.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, String(v))))),
+      [el("dl", {className: "figs"}, figures.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, String(v))))),
       el("div", {className: "sect"}, el("h3", {}, "Tickets"), el("span", {className: "dim num"}, String(jobs.length))),
       el("div", {className: "list"}, sorted.map(j => { const [tone, label] = state(j);
         return el("button", {className: "ticket", "data-k": j.id, onclick: () => choose(j.id)}, sign(tone), el("span", {}, el("b", {}, j.title), el("span", {className: "small dim"}, j.repo)), mini(j), el("span", {className: "word " + tone}, says(label)),
-          el("span", {className: "when small dim num"}, tone === "run" && j.activity_at ? timer(j.activity_at) : ago(j.updated_at))); }))];
-  });
+          el("span", {className: "when small dim num"}, tone === "run" && j.activity_at ? timer(j.activity_at) : ago(j.updated_at))); }))]];
 }
 function drawJobs() {
   put("jobs", [selected, jobs.map(j => [j.id, j.title, state(j)])], () => [
@@ -314,10 +367,11 @@ const plusMinus = (a, d) => el("span", {className: "small num"}, el("span", {cla
 function drawNow(j, files, events) {
   const url = "/jobs/" + j.id, [tone, label] = state(j);
   // A step can be open before any Claude session has taken it. Say so instead of pretending.
-  const quiet = tone === "run" && label.startsWith("Claude: ") && !files.length && !events.some(e => ["note", "file", "permission"].includes(e.kind) && date(e.created_at) >= date(j.activity_at));
+  const quiet = tone === "run" && label.startsWith("Claude: ") && !files.length && !events.some(e => ["note", "file", "look", "permission"].includes(e.kind) && date(e.created_at) >= date(j.activity_at));
   quietJob = quiet ? j.id : "";
   const first = events[0], end = events.findLast(e => e.kind === "merged");
-  put("now", [j.id, j.status, tone, label, j.activity_at, j.error, quiet, end?.id], () => {
+  const now = tone === "run" && lastDone(j), who = now && teamAt(jobs).find(a => a.job === j.id)?.name;
+  put("now", [j.id, j.status, tone, label, j.activity_at, j.error, quiet, end?.id, now?.id, who], () => {
     const box = (head, text, side, more) => el("div", {className: "status", role: "status"}, el("div", {}, el("b", {}, head), text && el("p", {}, text), more), side);
     const stop = ["spec", "build"].includes(j.status) && el("button", {className: "btn stop", onclick: () => confirm("Stop this step? Its unfinished work is lost, but you can start it again.") && act(url + "/stop", {})}, svg("halt"), "Stop");
     const resume = text => {
@@ -329,22 +383,21 @@ function drawNow(j, files, events) {
     if (j.status === "failed") return box("This ticket failed", null, el("button", {className: "btn main", onclick: () => act(url + "/retry", {})}, "Try again"), el("p", {className: "why pre mono"}, j.error || "Unknown error"));
     if (j.status === "spec_review") return box("The spec is ready for you", "Read it below. Claude starts building only when you approve.");
     if (j.status === "merge_review") return box("The code is ready for you", "Your checks and the AI review passed. Read the change, then decide.");
-    if (tone === "you") return box("Claude needs your permission", "Claude carries on as soon as you answer.", stop);
-    if (tone === "run") return box(quiet ? NOTYET : says(label), null, el("div", {className: "side"}, j.activity_at && timer(j.activity_at, "clock"), stop), quiet && el("div", {hidden: true, "data-late": j.activity_at}, resume("If Claude Code is not already working on this, open it in the software-factory folder and send:")));
+    if (tone === "you") return box("Claude " + wants(asks.filter(p => p.job_id === j.id)), "Claude carries on as soon as you answer.", stop);
+    if (tone === "run") return box(quiet ? NOTYET : says(label), now && el("span", {className: "doing"}, el("b", {}, who || "Claude"), now.detail), el("div", {className: "side"}, j.activity_at && timer(j.activity_at, "clock"), stop), quiet && el("div", {hidden: true, "data-late": j.activity_at}, resume("If Claude Code is not already working on this, open it in the software-factory folder and send:")));
     if (j.status === "done") return box("Merged into " + j.base_branch, "From ticket to merged code" + (first && end ? " in " + took(Math.floor((date(end.created_at) - date(first.created_at)) / 1000)) : "") + ".");
     if (j.status === "cancelled") return box("This ticket was cancelled", "Nothing was merged.");
     if (j.status === "merge") return box("Waiting to merge", "This happens by itself in a moment.");
     return box("Ready for Claude", null, stop, resume("Open Claude Code in the software-factory folder and send:"));
   });
   const fileList = some => el("ul", {className: "files"}, some.map(f => el("li", {}, el("span", {className: "mono grow"}, f.path), f.added == null ? el("span", {className: "small dim"}, "binary") : plusMinus(f.added, f.removed))));
-  // Only the first try is split between agents; fixes are made by one.
-  const parts = j.status === "build" && j.attempt === 1 && !j.head_sha && j.spec?.work_parts || [];
+  const parts = split(j), mates = teamAt(jobs).filter(a => a.job === j.id);
   const owns = (p, f) => p.files.some(own => f.path === own || f.path.startsWith(own.replace(/\/$/, "") + "/"));
-  put("files", [j.id, files, parts.length], () => {
+  put("files", [j.id, files, parts.length, mates.map(a => a.name)], () => {
     if (!parts.length) return files.length ? el("section", {}, el("div", {className: "sidehead"}, el("h3", {}, "Changing now")), fileList(files)) : [];
     const joined = files.filter(f => !parts.some(p => owns(p, f)));
     return el("section", {}, el("div", {className: "sidehead"}, el("h3", {}, "Work split"), el("span", {className: "small dim"}, parts.length + " agents")), el("div", {className: "stack"},
-      parts.map(p => { const mine = files.filter(f => owns(p, f)); return el("div", {className: "card pad"}, el("h3", {}, p.name), mine.length ? fileList(mine) : el("p", {className: "small dim"}, "No files yet")); }),
+      parts.map((p, i) => { const mine = files.filter(f => owns(p, f)); return el("div", {className: "card pad"}, el("h3", {}, p.name), el("p", {className: "small dim"}, mates[i]?.name || ""), mine.length ? fileList(mine) : el("p", {className: "small dim"}, "No files yet")); }),
       joined.length ? el("div", {className: "card pad"}, el("h3", {}, "Joining the parts"), fileList(joined)) : null));
   });
 }
@@ -361,6 +414,11 @@ function drawApp(j, app) { // try the finished version before deciding
       ["starting", "running"].includes(on) ? go("Stop the app", "/stop") : on === "off" ? go("Run the app", "", "main") : on === "failed" ? go("Run it again", "", "main") : null),
       app.log ? fold("app" + j.id + on, on === "failed", [el("span", {className: "grow"}, "App log")], el("pre", {className: "log"}, app.log), "applog") : null);
   });
+}
+function answers(j, questions) { // leaving them empty means the assumptions are fine
+  const boxes = questions.map((q, i) => el("textarea", {rows: 1, "data-k": "q" + i, placeholder: "Fine as it is, or write your answer", "aria-label": "Answer to question " + (i + 1)}));
+  const send = () => { const said = questions.map((q, i) => boxes[i].value.trim() && "Question: " + q + "\nAnswer: " + boxes[i].value.trim()).filter(Boolean); said.length ? act("/jobs/" + j.id + "/changes", {feedback: said.join("\n\n"), seen: j.updated_at}) : boxes[0].focus(); };
+  return el("section", {className: "ask"}, el("h3", {}, "Questions Claude had, and what it assumed"), el("ol", {className: "qs"}, questions.map((q, i) => el("li", {}, q, boxes[i]))), el("div", {className: "askacts"}, el("button", {className: "btn", onclick: send}, "Send answers and update the spec")));
 }
 function drawGate(j) {
   // updated_at moves with every heartbeat, so it only counts while the job waits for a human
@@ -394,15 +452,18 @@ function drawFacts(j, events, files) {
       [end ? "Ticket to merge" : "Open for", !first ? "" : end ? took(Math.floor((date(end.created_at) - date(first.created_at)) / 1000)) : j.status === "cancelled" ? "Closed" : timer(first.created_at)]].map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))))));
 }
 const NAME = {submitted: "Ticket created", spec: "Claude wrote the spec", build: "Claude wrote the code", review: "Claude reviewed the code", ready: "Code ready for approval", approved: "You approved",
-  changes_requested: "You asked for changes", merged: "Merged", merge_blocked: "Merge blocked", stopped: "You stopped it", retried: "Started again", failed: "Failed", crashed: "Worker crashed", cancel_requested: "Cancel requested", cancelled: "Cancelled", permission: "Permission"};
+  changes_requested: "You asked for changes", merged: "Merged", merge_blocked: "Merge blocked", stopped: "You stopped it", retried: "Started again", failed: "Failed", crashed: "Worker crashed", cancel_requested: "Cancel requested", cancelled: "Cancelled", permission: "Permission", answered: "You answered a question"};
 const title = e => e.kind === "permission" ? (e.ok ? "You allowed " : "You denied ") + (e.detail.startsWith("Allowed all") ? "all file edits in this job" : e.detail.split("\n")[0].split(" ").pop()) : e.kind.startsWith("check:") ? "Check: " + e.kind.slice(6) : e.kind === "verdict" ? (e.ok ? "Review passed" : "Review found problems") : NAME[e.kind] || e.kind;
 function activity(j, events, again) {
   const key = step || nowStep(j), name = (FLOW.find(f => f[0] === key) || ["", "Activity"])[1], [tone, label] = state(j);
   const mine = showAll ? events : byStep(events)[key] || [], running = tone === "run" && (showAll || key === j.status);
   const time = e => el("time", {className: "small dim num hide-s", title: date(e.created_at).toLocaleString()}, date(e.created_at).toLocaleTimeString());
-  const rows = mine.slice().reverse().map(e => {
-    const fresh = e.id > freshAfter ? " fresh" : "", you = ["approved", "changes_requested", "submitted", "permission", "stopped", "retried"].includes(e.kind);
-    if (e.kind === "file" || e.kind === "note") return el("div", {className: "item" + fresh}, ic(e.kind), el("span", {className: "grow" + (e.kind === "file" ? " mono" : "")}, e.detail), time(e));
+  const shown = []; // files read one after the other become one line
+  for (const e of mine.slice().reverse()) { if (e.kind === "look" && shown.at(-1)?.looks) shown.at(-1).looks.push(e); else shown.push(e.kind === "look" ? {...e, looks: [e]} : e); }
+  const rows = shown.map((e, i) => {
+    const fresh = e.id > freshAfter ? " fresh" : "", you = ["approved", "changes_requested", "submitted", "permission", "answered", "stopped", "retried"].includes(e.kind);
+    if (e.looks?.length > 1) return fold("l" + e.looks.at(-1).id, running && !i, [ic("look"), el("span", {className: "grow"}, "Explored the code, " + e.looks.length + " steps"), time(e)], el("ul", {className: "looks"}, e.looks.map(x => el("li", {}, x.detail))), fresh);
+    if (["file", "note", "look"].includes(e.kind)) return el("div", {className: "item" + fresh}, ic(e.kind), el("span", {className: "grow" + (e.kind === "file" ? " mono" : "")}, e.detail), time(e));
     return fold("e" + e.id, !e.ok, [you ? ic("you", "you") : ic(e.ok ? "ok" : "bad", e.ok ? "ok" : "bad"), el("span", {className: "grow"}, title(e)), e.duration_s ? el("span", {className: "small dim num"}, took(e.duration_s)) : null, time(e)], el("pre", {className: "log"}, e.detail || "No details"), fresh);
   });
   if (running) rows.unshift(el("div", {className: "item live"}, el("span", {className: "spin"}), el("span", {className: "grow"}, quietJob === j.id ? NOTYET : says(label)), j.activity_at && timer(j.activity_at, "small")));
@@ -452,7 +513,7 @@ function codeView(j, files, unfinished) {
 }
 function specView(j) {
   const s = j.spec, part = (name, items, cls) => items && items.length ? el("div", {className: cls || ""}, el("h3", {}, name), el("ul", {}, items.map(i => el("li", {}, i)))) : null;
-  return el("div", {className: "spec"}, s ? [el("p", {className: "lead"}, s.summary), part("Questions Claude had, and what it assumed", s.open_questions, j.status === "spec_review" ? "ask" : ""), part("Built by " + (s.work_parts || []).length + " agents at the same time", (s.work_parts || []).map(p => [el("b", {}, p.name), ": " + p.task, el("div", {className: "mono dim"}, p.files.join(", "))])), part("Requirements", s.requirements), part("How we know it works", s.acceptance_criteria), part("Not included", s.out_of_scope)]
+  return el("div", {className: "spec"}, s ? [el("p", {className: "lead"}, s.summary), j.status === "spec_review" && s.open_questions.length ? answers(j, s.open_questions) : part("Questions Claude had, and what it assumed", s.open_questions, ""), part("Built by " + (s.work_parts || []).length + " agents at the same time", (s.work_parts || []).map(p => [el("b", {}, p.name), ": " + p.task, el("div", {className: "mono dim"}, p.files.join(", "))])), part("Requirements", s.requirements), part("How we know it works", s.acceptance_criteria), part("Not included", s.out_of_scope)]
     : el("p", {className: "dim"}, "Claude has not written the spec yet."), el("div", {}, el("h3", {}, "Your ticket"), el("p", {className: "pre"}, j.title + (j.body ? "\n\n" + j.body : ""))));
 }
 function drawTabs(j, events, diff, files, unfinished) {
@@ -482,7 +543,7 @@ function alerts() {
 async function refresh() {
   if (busy) return;
   try {
-    [jobs, live, asks] = await Promise.all([api("/jobs"), api("/live"), api("/permissions")]);
+    [jobs, live, asks, doing] = await Promise.all([api("/jobs"), api("/live"), api("/permissions"), api("/doing").catch(() => ({}))]);
     alerts(); drawAsks();
     const j = jobs.find(x => x.id === selected);
     if (!j) selected = null;
@@ -498,7 +559,7 @@ async function refresh() {
       const parsed = parse(diff);
       put("top", [j.id, OVER.includes(j.status)], () => el("div", {className: "title"}, el("div", {}, el("p", {className: "dim"}, j.repo + " / ", el("span", {className: "mono"}, j.id)), el("h2", {}, j.title)),
         !["done", "cancelled"].includes(j.status) && el("button", {className: "btn bare", onclick: () => confirm("Cancel this ticket for good? To pause it, use Stop instead.") && act(url + "/cancel", {})}, "Cancel ticket")));
-      drawNow(j, files, events); drawApp(j, app); drawChecks(j, events); drawFacts(j, events, parsed); drawTabs(j, events, diff, parsed, building); drawGate(j);
+      drawNow(j, files, events); drawApp(j, app); drawScene(j); drawChecks(j, events); drawFacts(j, events, parsed); drawTabs(j, events, diff, parsed, building); drawGate(j);
       freshAfter = events.length ? events.at(-1).id : 0;
     }
     tick();
@@ -510,7 +571,7 @@ async function refresh() {
 }
 function conn(text, tone) { if ($("conn").textContent !== text) { $("conn").replaceChildren(el("span", {}, text)); $("conn").className = "conn small " + tone; } }
 function show(text) { if ($("msg").textContent !== text) $("msg").textContent = text; $("msg").hidden = !text; }
-const theme = t => { document.documentElement.dataset.theme = t; $("theme").replaceChildren(svg(t === "dark" ? "light" : "dark")); };
+const theme = t => { document.documentElement.dataset.theme = t; scene?.wake(); $("theme").replaceChildren(svg(t === "dark" ? "light" : "dark")); };
 theme(document.documentElement.dataset.theme);
 $("theme").onclick = () => theme(localStorage.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 $("home").onclick = () => choose(null);

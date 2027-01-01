@@ -27,6 +27,10 @@ class TicketIn(BaseModel):
     budget_usd: float | None = Field(default=None, gt=0, le=100)
 
 
+class WordsIn(BaseModel):
+    text: str = Field(min_length=1, max_length=5000, pattern=r"\S")
+
+
 class ApproveIn(BaseModel):
     seen: datetime | None = None
 
@@ -109,7 +113,9 @@ def create_app(settings: Settings, store: Store, runner: AppRunner | None = None
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def ui() -> HTMLResponse:
         nonce = secrets.token_urlsafe(16)
-        page = (Path(__file__).parent / "ui.html").read_text().replace("__NONCE__", nonce)
+        here = Path(__file__).parent
+        page = (here / "ui.html").read_text().replace("__NONCE__", nonce)
+        page = page.replace("__SCENE__", (here / "scene.js").read_text())
         policy = (
             f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'unsafe-inline'; "
             "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
@@ -165,10 +171,20 @@ def create_app(settings: Settings, store: Store, runner: AppRunner | None = None
         store.answer_permission(permission_id, body.allow, body.all_edits)
         return {"allowed": body.allow}
 
+    @app.post("/questions/{question_id}", dependencies=guard)
+    def answer_question(question_id: str, body: WordsIn) -> dict[str, bool]:
+        store.answer_question(question_id, body.text.strip())
+        return {"sent": True}
+
     @app.get("/live", dependencies=guard)
     def live() -> list[str]:
         """Ids of jobs a worker is on right now."""
         return store.held()
+
+    @app.get("/doing", response_model=dict[str, list[EventOut]], dependencies=guard)
+    def doing() -> dict[str, list[Event]]:
+        """What Claude did last in each running step."""
+        return store.latest(store.held())
 
     @app.get("/jobs/{job_id}/files", dependencies=guard)
     def files(job_id: str) -> list[dict[str, str | int | bool | None]]:

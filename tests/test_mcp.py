@@ -8,7 +8,9 @@ import anyio
 import pytest
 from conftest import GOOD, SPEC
 from mcp import Client
+from test_ui import client as ui_client
 
+from factory import service
 from factory.handoff import HandoffAgent
 from factory.mcp_server import create_server
 from factory.pipeline import Pipeline
@@ -75,7 +77,7 @@ def test_ticket_to_merge_over_mcp(kit, start):
 
         waiting = await call("next_task")
         assert waiting["task"] is None
-        assert f"factory approve {job}" in waiting["jobs"][0]["waiting_for_human"]
+        assert "on the web page" in waiting["jobs"][0]["waiting_for_human"]
 
         kit.store.approve(job)
         task = (await call("next_task"))["task"]
@@ -142,5 +144,45 @@ def test_cancel_while_claude_has_the_task(kit, start):
         assert (await call("next_task"))["task"] is None
         while kit.store.get(job).status != "cancelled":
             await anyio.sleep(0.05)
+
+    drive(kit, scenario)
+
+
+def test_a_question_is_asked_and_answered_on_the_page(kit, start):
+    job = service.submit(kit.settings, kit.store, "demo", "Say hi").id
+    start()
+
+    async def scenario(client, call):
+        task = (await call("next_task"))["task"]
+        asked = await call(
+            "ask_user", task_id=task["task_id"], question="Which color?", options=["Red"], wait_s=0
+        )
+        assert asked["answer"] is None
+        page = ui_client(kit)
+        shown = page.get("/permissions").json()
+        assert shown[0]["input"] == {"question": "Which color?", "options": ["Red"]}
+        # A yes or no is not an answer, and an empty one is refused.
+        assert page.post(f"/permissions/{shown[0]['id']}", json={"allow": True}).status_code == 409
+        assert page.post(f"/questions/{shown[0]['id']}", json={"text": "  "}).status_code == 422
+        assert page.post(f"/questions/{shown[0]['id']}", json={"text": "Blue"}).status_code == 200
+        again = {"task_id": task["task_id"], "question": "Which color?"}
+        got = await call("ask_user", **again, question_id=asked["question_id"])
+        assert got["answer"] == "Blue" and page.get("/permissions").json() == []
+        # Stopping the step takes its open question away.
+        await call("ask_user", **again, wait_s=0)
+        kit.store.stop(job)
+        assert page.get("/permissions").json() == []
+        with pytest.raises(RuntimeError, match="not open any more"):
+            await call("ask_user", **again)
+
+    drive(kit, scenario)
+    assert [e.detail for e in kit.store.events(job) if e.kind == "answered"] == [
+        "Which color?\n\nYour answer: Blue"
+    ]
+
+
+def test_claude_is_told_how_to_wait_for_new_tickets(kit):
+    async def scenario(client, call):
+        assert (await call("next_task", wait_s=0))["watch_command"].endswith("factory wait")
 
     drive(kit, scenario)

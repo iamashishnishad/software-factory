@@ -67,7 +67,7 @@ class Watcher:
 
     def _already_noted(self, job_id: str) -> bool:
         for e in reversed(self.store.events(job_id)):
-            if e.kind != "note":
+            if e.kind not in ("note", "look"):
                 return e.kind == "file"
         return False
 

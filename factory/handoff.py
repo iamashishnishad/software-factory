@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from factory.agent import AgentRun, Review, Spec
 from factory.config import Settings
-from factory.store import Conflict, LeaseLost, Store
+from factory.store import QUESTION, Conflict, LeaseLost, Store
 
 CLOSED = (
     "That task is not open any more; the user may have stopped it. Stop working on it, "
@@ -27,11 +27,22 @@ PREAMBLE = """You are doing one step of a software factory job on the user's own
 - The factory runs the checks itself, in a sandbox, after you submit. If the tools for them are
   not installed here, skip running them; do not install anything.
 - Someone is watching live. Before each part of the work, call report_progress with this task_id
-  and one short, plain sentence on what you are about to do. Do not include secrets.
+  and one short, plain sentence on what you are about to do and why. When reading the code tells
+  you something that shapes your work, report that too. Do not include secrets.
   With several agents, only you, the lead, report and submit.
+- Never ask the user anything in the chat or with AskUserQuestion: they look only at the web page.
+  {questions}
 - When done, call submit_result with task_id "{task_id}".{answer}
 
 """
+
+
+ASK = "If you truly cannot go on without an answer, call ask_user. Otherwise decide yourself."
+QUESTIONS = {
+    "spec": "Put questions in open_questions, each with what you assumed. They can answer there.",
+    "build": ASK,
+    "review": ASK,
+}
 
 
 def _write(path: Path, text: str) -> None:
@@ -72,6 +83,7 @@ class HandoffAgent:
             tree=workspace,
             task_id=task_id,
             answer=answer,
+            questions=QUESTIONS[kind],
             access="Edit files only there."
             if writable
             else "This step is read-only: edit nothing.",
@@ -131,6 +143,23 @@ def report_progress(settings: Settings, store: Store, task_id: str, message: str
     if task is None:
         raise Conflict(CLOSED)
     store.log(str(task["job_id"]), "note", message[:500])
+
+
+def ask_user(
+    settings: Settings, store: Store, task_id: str, question: str, options: list[str]
+) -> str:
+    task = next((t for t in open_tasks(settings, store) if t["task_id"] == task_id), None)
+    if task is None:
+        raise Conflict(CLOSED)
+    data = {"question": question.strip()[:2000], "options": [o[:200] for o in options[:4]]}
+    return store.ask_permission(str(task["job_id"]), QUESTION, data, str(task["workspace"]))
+
+
+def answer_to(settings: Settings, store: Store, task_id: str, question_id: str) -> str | None:
+    task = next((t for t in open_tasks(settings, store) if t["task_id"] == task_id), None)
+    if task is None:
+        raise Conflict(CLOSED)
+    return store.question_answer(question_id, str(task["job_id"]))
 
 
 def submit_result(

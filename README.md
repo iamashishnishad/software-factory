@@ -42,7 +42,10 @@ claude mcp add --scope user software-factory -- uv --directory /full/path/to/sof
 Good to know:
 
 - Do not run `make worker` at the same time: it would take jobs and use the API key.
+- **You can watch the team work.** The web page shows the agents in a 3D studio: Arjun writes specs, Leonidas, Tomoe, Ragnar and Boudica build, and Mulan reviews. Each one is Claude, and looks busy only while that step is really running. When a spec or the code is ready, they bring it to your desk. While they explore, you see each file they read and what they search for (a second hook in `.claude/settings.json` notes this; it cannot block or change anything).
 - **Big tickets are built by several agents at once.** The spec splits the work into 2 to 4 parts with separate files, and you approve the split with the spec. A lead agent then combines the parts, and the checks and review run on the result. Small tickets use one agent. Several agents use up your Claude plan faster.
+- **Questions come to the page, not the chat.** Answer a spec's questions right under them. If Claude needs something in the middle of a step, it pops up on the page.
+- **New tickets start by themselves** while a Claude Code session is open. Once, tell it: `Watch the software factory for new tickets`.
 - To continue by itself, Claude runs `factory wait` in the background. Claude Code may ask you to allow that command; it only waits. If the session was closed, open a new one and ask it to continue the job.
 - **Run the app** on a finished ticket starts that version in a locked container with no internet, so you can try it before you approve it. One app runs at a time.
 - **Stop** on a ticket ends the running step, and **Start again** runs it from the beginning. Claude Code may finish the action it is on; press Esc there to interrupt it at once.
@@ -112,8 +115,9 @@ Known limits:
 | `factory/store.py` | Job states, leases, audit log |
 | `factory/worker.py` | Worker loop, heartbeat, crash handling |
 | `factory/mcp_server.py`, `handoff.py` | Claude Code as the AI worker, over MCP |
-| `factory/ui.html`, `watch.py` | The web page, and the live file tracking behind it |
+| `factory/ui.html`, `scene.js`, `watch.py` | The web page, its 3D studio, and the live file tracking behind it |
 | `factory/runner.py` | Runs the finished app so you can try it |
+| `factory/looking.py` | Notes which files Claude reads and searches, so the page can show it exploring |
 | `factory/permission.py` | Shows Claude's permission questions on the web page |
 | `factory/service.py`, `cli.py`, `api.py` | Ways to use it |
 | `install.sh`, `factory/doctor.py` | The installer and the setup check |

@@ -95,10 +95,23 @@ def approve(job_id: JobId) -> None:
 
 @app.command()
 def wait(
-    job_id: JobId, hours: Annotated[float, typer.Option(min=0, help="Give up after this")] = 12
+    job_id: Annotated[str | None, typer.Argument(help="Leave out to wait for any work")] = None,
+    hours: Annotated[float, typer.Option(min=0, help="Give up after this")] = 12,
 ) -> None:
-    """Wait until the user has decided on a job. It never decides anything itself."""
+    """Wait until the user has decided on a job, or until there is any work for Claude.
+    It never decides anything itself."""
     db = store()
+    if job_id is None:
+        from factory.handoff import open_tasks
+
+        end = time.monotonic() + hours * 3600
+        while not (tasks := attempt(lambda: open_tasks(get_settings(), db))):
+            if time.monotonic() >= end:
+                typer.echo("No new work. Stopped waiting.")
+                return
+            time.sleep(1)
+        typer.echo(f"Work is ready on {tasks[0]['job_id']}. Call next_task to do it.")
+        return
     first = attempt(lambda: db.get(job_id))
     job, end = first, time.monotonic() + hours * 3600
     # The time is compared too: a blocked merge comes straight back to the same gate.
@@ -238,3 +251,16 @@ def permission_hook() -> None:
         return
     if answer:
         typer.echo(json.dumps(answer))
+
+
+@app.command(hidden=True)
+def look_hook() -> None:
+    """Called by Claude Code (see .claude/settings.json) when it reads or searches."""
+    import sys
+
+    from factory.looking import note
+
+    try:
+        note(get_settings(), store(), json.load(sys.stdin))
+    except Exception as e:  # a missing note must never get in Claude's way
+        typer.echo(f"software-factory look hook: {e!r}", err=True)

@@ -58,3 +58,17 @@ def test_claude_gets_the_wait_command_only_at_a_gate(kit):
     found = kit.store.get(job)
     assert found.status == Status.SPEC_REVIEW
     assert shlex.split(_job(found)["wait_command"])[-3:] == ["factory", "wait", job]
+
+
+def test_wait_without_a_job_ends_when_a_new_ticket_needs_claude(kit, monkeypatch):
+    found = []
+    monkeypatch.setattr("factory.handoff.open_tasks", lambda *_: found)
+    monkeypatch.setattr(cli, "store", lambda: kit.store)
+    out = []
+    thread = threading.Thread(target=lambda: out.append(CliRunner().invoke(cli.app, ["wait"])))
+    thread.start()
+    time.sleep(0.5)
+    assert thread.is_alive()
+    found.append({"job_id": "abc", "task_id": "abc-1"})
+    thread.join(5)
+    assert "Work is ready on abc" in out[0].output
