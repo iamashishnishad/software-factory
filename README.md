@@ -2,6 +2,8 @@
 
 Give it a ticket. AI agents write the spec, code and tests. You approve twice. It merges into your **local git repo**. No GitHub needed.
 
+**[See the live site](https://software-factory-site.ashishnishad466.workers.dev/)** and try a sample ticket with the 3D team.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
   <img src="docs/how-it-works-light.svg" alt="Ticket, AI writes the spec, you approve the spec, AI builds and checks the code (up to 3 tries), you approve the code, merged into your local git repo">
