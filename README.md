@@ -7,6 +7,11 @@ Give it a ticket. AI agents write the spec, code and tests. You approve twice. I
   <img src="docs/how-it-works-light.svg" alt="Ticket, AI writes the spec, you approve the spec, AI builds and checks the code (up to 3 tries), you approve the code, merged into your local git repo">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/studio-dark.png">
+  <img src="docs/studio-light.png" alt="The web page with sample tickets: six agents in a 3D studio. One reads code, others build, and one stands at your desk with finished code">
+</picture>
+
 **No API key needed.** It connects to your own Claude Code through an MCP server and uses your Claude subscription.
 
 ## Quick start
@@ -23,35 +28,52 @@ The installer downloads this repository, then sets up the packages, database, sa
 
 **Something not working?** Run `make doctor`. It checks Docker, the database, folders, repos and ports, and says how to fix each problem.
 
-Open Claude Code in this folder and approve the `software-factory` server and the project's hook (`/mcp` shows the server's status). Then ask:
+Open Claude Code in this folder and approve the `software-factory` server and the project's hooks (`/mcp` shows the server's status). Then ask:
 
 > Use the software factory to add GET /version to demo-api
 
 Claude writes a spec and stops. Read and approve it on the web page, and Claude continues by itself. It builds the code, runs the checks and stops again. Approve once more to merge.
 
-On the page you can watch each step live: notes, files as they change, checks. While a job is running, Claude's permission questions pop up there too, with Allow and Deny (the hook is in `.claude/settings.json`). If the page is closed, Claude asks in its own window as usual. Claude has no approve tool, on purpose.
+To skip asking each time, tell Claude once: `Watch the software factory for new tickets`. While that session stays open, tickets you create on the page start by themselves.
 
 **macOS:** if Docker says "operation not permitted", it cannot read your Documents, Desktop or Downloads folder. The installer avoids this for you. To do it by hand, put this in `.env`, with your own full path: `FACTORY_WORK_ROOT=/Users/YOU/.software-factory/work`
 
-**From another folder:** the server connects by itself only when Claude Code is opened in this folder. To use it everywhere, run this once with your own path. Claude then asks its permission questions in its own window, not on the page.
+**From another folder:** the server connects by itself only when Claude Code is opened in this folder. To use it everywhere, run this once with your own path. Claude then asks its permission questions in its own window, and the page does not show what it reads.
 
 ```bash
 claude mcp add --scope user software-factory -- uv --directory /full/path/to/software-factory run factory mcp
 ```
 
-Good to know:
+**After an update** (`git pull`), restart `make ui` and your Claude Code sessions. An old session keeps running the old code.
 
-- Do not run `make worker` at the same time: it would take jobs and use the API key.
-- **You can watch the team work.** The web page shows the agents in a 3D studio: Arjun writes specs, Leonidas, Tomoe, Ragnar and Boudica build, and Mulan reviews. Each one is Claude, and looks busy only while that step is really running. When a spec or the code is ready, they bring it to your desk. While they explore, you see each file they read and what they search for (a second hook in `.claude/settings.json` notes this; it cannot block or change anything).
-- **Big tickets are built by several agents at once.** The spec splits the work into 2 to 4 parts with separate files, and you approve the split with the spec. A lead agent then combines the parts, and the checks and review run on the result. Small tickets use one agent. Several agents use up your Claude plan faster.
-- **Questions come to the page, not the chat.** Answer a spec's questions right under them. If Claude needs something in the middle of a step, it pops up on the page.
-- **New tickets start by themselves** while a Claude Code session is open. Once, tell it: `Watch the software factory for new tickets`.
-- To continue by itself, Claude runs `factory wait` in the background. Claude Code may ask you to allow that command; it only waits. If the session was closed, open a new one and ask it to continue the job.
-- **Run the app** on a finished ticket starts that version in a locked container with no internet, so you can try it before you approve it. One app runs at a time.
-- **Stop** on a ticket ends the running step, and **Start again** runs it from the beginning. Claude Code may finish the action it is on; press Esc there to interrupt it at once.
+## The team on the page
+
+| Agent | Job |
+|---|---|
+| Arjun | Explores your code and writes the spec |
+| Leonidas, Tomoe, Ragnar, Boudica | Write the code and tests |
+| Mulan | Reviews the code |
+
+Each of them is Claude; the names only show who does what. They look busy only while Claude really works on that step.
+
+- **See what they do.** Each name tag shows the file being read or changed, or what Claude says it is doing. The ticket keeps the full list.
+- **You decide at your desk.** Arjun brings you the spec and Mulan brings you the code. Nothing is built or merged until you approve. Claude has no approve tool, on purpose.
+- **Questions come to the page, not the chat.** Answer a spec's questions right under them. Permission questions, and questions in the middle of a step, pop up. If the page is closed, Claude Code asks for permissions in its own window.
+- **Big tickets get several agents at once.** The spec splits the work into 2 to 4 parts with separate files, and you approve the split with the spec. A lead agent combines the parts, then the checks and the review run on the result. This uses up your Claude plan faster.
+- **Run the app** on a finished ticket starts that version in a locked container with no internet, so you can try it before you approve. One app runs at a time.
+- **Stop** ends the running step, and **Start again** runs it from the beginning. Claude Code may finish the action it is on; press Esc there to interrupt it at once.
+
+A browser without WebGL2 shows the same page without the 3D picture.
+
+## Good to know
+
+- **A ticket says "Waiting for Claude"?** No Claude Code session has picked it up. Open one in this folder and send the message shown on the ticket.
+- Claude runs `factory wait` in the background to notice your decisions and new tickets. Claude Code may ask you to allow that command; it only waits.
+- Two hooks in `.claude/settings.json` connect Claude Code to the page. One shows its permission questions. The other notes what it reads and searches in a ticket's folder, and cannot block or change anything.
 - One session works on one job at a time. Closing it gives the job back; unsubmitted edits are lost.
 - **Less isolated than the API key route:** Claude edits `var/work/JOB/tree` on your computer, under Claude Code's own permissions, not in a container. Checks still run in the sandbox.
 - Dollar limits do not apply; usage counts toward your Claude plan.
+- Do not run `make worker` at the same time: it would take jobs and use the API key.
 
 ## Use it with an API key instead
 
