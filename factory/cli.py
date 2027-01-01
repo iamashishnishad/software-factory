@@ -118,8 +118,14 @@ def changes(job_id: JobId, feedback: str) -> None:
 
 
 @app.command()
+def stop(job_id: JobId) -> None:
+    """Stop the running step. `factory retry` starts it again."""
+    line(attempt(lambda: store().stop(job_id)))
+
+
+@app.command()
 def cancel(job_id: JobId) -> None:
-    """Stop a job."""
+    """End a job for good."""
     line(attempt(lambda: store().cancel(job_id)))
 
 

@@ -54,6 +54,8 @@ main{flex:1;min-height:0}
 .stage{border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);margin-bottom:30px}
 .status{display:flex;gap:20px;align-items:center;justify-content:space-between;padding:24px 26px;border-bottom:1px solid var(--line)}.status>div:first-child{min-width:0;flex:1}.status b{display:block;font-size:21px;font-weight:620;letter-spacing:-.022em;line-height:1.25;overflow-wrap:anywhere}.status p{color:var(--dim);margin-top:4px;max-width:75ch;overflow-wrap:anywhere}
 .clock{font-size:44px;font-weight:600;line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tryit{margin-bottom:30px}.tryrow{display:flex;align-items:center;gap:14px;padding:14px 18px;flex-wrap:wrap}.tryrow .grow{min-width:min(100%,260px)}.applog{border-top:1px solid var(--line)}a.btn{text-decoration:none}
+.side{display:flex;align-items:center;gap:20px}.btn.stop{color:var(--bad);border-color:var(--bad)}.btn.stop:hover{background:var(--badbg)}.btn.stop svg{width:14px;height:14px;fill:currentColor}
 .say{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.say code{border:1px solid var(--line);background:var(--sunk);border-radius:8px;padding:8px 12px;font:12.5px/1.5 var(--mono);overflow-wrap:anywhere}
 .status .why{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--badbg);color:var(--bad);max-height:180px;overflow:auto;max-width:none}
 .line{list-style:none;margin:0;padding:10px 12px;display:flex}
@@ -109,7 +111,7 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);c
 <div id="msg" role="alert" hidden></div>
 <div id="asks"></div>
 <main id="board" hidden></main>
-<main id="job" hidden><div id="scroll"><div id="top"></div><section class="stage" aria-label="Progress"><div id="now"></div><div id="flow"></div></section>
+<main id="job" hidden><div id="scroll"><div id="top"></div><section class="stage" aria-label="Progress"><div id="now"></div><div id="flow"></div></section><div id="app"></div>
 <div class="cols2"><div><div id="tabs"></div><div id="pane"></div></div><aside><div id="files"></div><div id="checks"></div><div id="facts"></div></aside></div></div><div id="gate"></div></main>
 </div>
 <div id="toasts" role="status"></div>
@@ -134,7 +136,7 @@ function el(tag, props, ...kids) {
   n.append(...kids.flat().filter(k => k != null && k !== false));
   return n;
 }
-const PATHS = {grid: "M2.500 2.500h4v4h-4zM9.500 2.500h4v4h-4zM2.500 9.500h4v4h-4zM9.500 9.500h4v4h-4z", pen: "M3 13l.7-3L10.500 3.200l2.300 2.300L6 12.300zM9 4.700l2.300 2.300", code: "M5.500 4.500L2 8l3.500 3.500M10.500 4.500L14 8l-3.500 3.500", merge: "M4.500 5.500v5M4.500 5.500a1.500 1.500 0 1 0 0-3a1.500 1.500 0 0 0 0 3M4.500 13.500a1.500 1.500 0 1 0 0-3a1.500 1.500 0 0 0 0 3M11.500 9.500a1.500 1.500 0 1 0 0-3a1.500 1.500 0 0 0 0 3M4.500 5.500c.5 2 2.500 2.500 5.500 2.500", flag: "M4 14V2.500h8L10 5.500l2 3H4", ok: "M3.5 8.5l3 3 6-7", bad: "M4.5 4.5l7 7M11.5 4.5l-7 7", you: "M8 8a2.6 2.6 0 1 0 0-5.200a2.6 2.6 0 0 0 0 5.200M3 13.500c.6-2.400 2.500-3.500 5-3.500s4.400 1.100 5 3.500", file: "M4 2.500h5l3 3v8H4zM9 2.500v3h3", note: "M3 4h10v7H7l-3 2.500V11H3z", go: "M6 3.500l4.500 4.500L6 12.500",
+const PATHS = {halt: "M5 5h6v6H5z", grid: "M2.500 2.500h4v4h-4zM9.500 2.500h4v4h-4zM2.500 9.500h4v4h-4zM9.500 9.500h4v4h-4z", pen: "M3 13l.7-3L10.500 3.200l2.300 2.300L6 12.300zM9 4.700l2.300 2.300", code: "M5.500 4.500L2 8l3.500 3.500M10.500 4.500L14 8l-3.500 3.500", merge: "M4.500 5.500v5M4.500 5.500a1.500 1.500 0 1 0 0-3a1.500 1.500 0 0 0 0 3M4.500 13.500a1.500 1.500 0 1 0 0-3a1.500 1.500 0 0 0 0 3M11.500 9.500a1.500 1.500 0 1 0 0-3a1.500 1.500 0 0 0 0 3M4.500 5.500c.5 2 2.500 2.500 5.500 2.500", flag: "M4 14V2.500h8L10 5.500l2 3H4", ok: "M3.5 8.5l3 3 6-7", bad: "M4.5 4.5l7 7M11.5 4.5l-7 7", you: "M8 8a2.6 2.6 0 1 0 0-5.200a2.6 2.6 0 0 0 0 5.200M3 13.500c.6-2.400 2.500-3.500 5-3.500s4.400 1.100 5 3.500", file: "M4 2.500h5l3 3v8H4zM9 2.500v3h3", note: "M3 4h10v7H7l-3 2.500V11H3z", go: "M6 3.500l4.500 4.500L6 12.500",
   light: "M8 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M8 1.500v1M8 13.500v1M1.500 8h1M13.500 8h1M3.400 3.400l.7.7M11.900 11.900l.7.7M12.600 3.400l-.7.7M4.100 11.900l-.7.7", dark: "M13 9.500A5.500 5.500 0 0 1 6.500 3a5.500 5.500 0 1 0 6.500 6.500", wait: "M8 4.500V8l2.500 1.500M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12"};
 function svg(name, cls) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path");
@@ -167,7 +169,7 @@ const took = s => s < 10 && s % 1 ? s.toFixed(1) + "s" : s < 60 ? Math.floor(s) 
 const ago = s => { const d = (Date.now() - date(s)) / 1000; return d < 60 ? "just now" : d < 3600 ? Math.floor(d / 60) + " min ago" : d < 86400 ? Math.floor(d / 3600) + " h ago" : date(s).toLocaleDateString(); };
 const GATE = ["spec_review", "merge_review"], OVER = ["done", "failed", "cancelled"];
 const FLOW = [["spec", "Write spec"], ["spec_review", "Approve spec"], ["build", "Build and check"], ["merge_review", "Approve code"], ["merge", "Merge"], ["done", "Done"]];
-const PARTS = ["top", "flow", "now", "files", "checks", "facts", "tabs", "pane", "gate"];
+const PARTS = ["app", "top", "flow", "now", "files", "checks", "facts", "tabs", "pane", "gate"];
 let jobs = [], live = [], selected = location.hash.slice(1) || sessionStorage.job || null, tab = "activity", tabFor = "", step = null, showAll = false, busy = false, notice = "";
 const toggled = new Map(), known = new Map(), diffs = {}; // folds the user moved; last seen status; finished diffs
 const NOTYET = "Waiting for Claude’s first update";
@@ -175,7 +177,7 @@ let quietJob = "", freshAfter = Infinity, asks = []; // asks: what Claude waits 
 
 function state(j) { // [tone, label]
   if (j.status === "done") return ["ok", "Merged"];
-  if (j.status === "failed") return ["bad", "Failed"];
+  if (j.status === "failed") return j.error === "Stopped by you" ? ["halt", "Stopped"] : ["bad", "Failed"];
   if (j.status === "cancelled") return ["", "Cancelled"];
   if (j.status === "spec_review") return ["you", "Approve the spec"];
   if (j.status === "merge_review") return ["you", "Approve the code"];
@@ -249,12 +251,12 @@ function drawBoard() {
       el("p", {}, el("button", {className: "btn main", onclick: () => $("new").click()}, "Create a ticket"))),
       el("ul", {className: "steps"}, [["note", "", "Write a ticket", "One sentence is enough. Details give a better result."], ["you", "you", "Approve the spec", "Read what will be built before any code is written."], ["you", "you", "Approve the code", "Read tested and reviewed code, then merge it."]].map(([icon, tone, name, text]) =>
         el("li", {}, el("span", {className: "sign " + tone}, svg(icon)), el("h3", {}, name), el("p", {className: "dim"}, text))))];
-    const need = jobs.filter(j => state(j)[0] === "you"), done = jobs.filter(j => j.status === "done"), failed = jobs.filter(j => j.status === "failed").length;
+    const need = jobs.filter(j => state(j)[0] === "you"), done = jobs.filter(j => j.status === "done"), failed = jobs.filter(j => state(j)[0] === "bad").length;
     const times = done.map(j => (date(j.updated_at) - date(j.created_at)) / 1000).sort((a, b) => a - b), mid = times.length >> 1;
     const median = !times.length ? "–" : took(Math.floor(times.length % 2 ? times[mid] : (times[mid - 1] + times[mid]) / 2));
     const head = need.length ? need.length + (need.length === 1 ? " ticket needs" : " tickets need") + " your decision" : live.length ? "Claude has the work. Nothing needs you" : "Nothing needs your decision";
     const figures = [["Needs you", need.length], ["Running now", live.length], ["Merged", done.length], ["Median, ticket to merge", median]];
-    const first = need[0], rank = {you: 0, run: 1, bad: 2, idle: 3}, sorted = jobs.slice().sort((a, b) => (rank[state(a)[0]] ?? 4) - (rank[state(b)[0]] ?? 4));
+    const first = need[0], rank = {you: 0, run: 1, halt: 2, bad: 2, idle: 3}, sorted = jobs.slice().sort((a, b) => (rank[state(a)[0]] ?? 4) - (rank[state(b)[0]] ?? 4));
     return [el("div", {className: "hero"}, el("h1", {}, head), first ? el("p", {}, state(first)[1] + " for “" + first.title + "” to keep it moving.") : el("p", {}, failed ? failed + (failed === 1 ? " ticket" : " tickets") + " failed and can be tried again." : "You will be asked before anything is built and before anything is merged."),
       first && el("p", {}, el("button", {className: "btn you", "data-k": "first", onclick: () => choose(first.id)}, "Review now"))),
       el("dl", {className: "figs"}, figures.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, String(v))))),
@@ -267,7 +269,7 @@ function drawBoard() {
 function drawJobs() {
   put("jobs", [selected, jobs.map(j => [j.id, j.title, state(j)])], () => [
     el("button", {className: "job", "data-k": "home", "aria-current": !selected, onclick: () => choose(null)}, svg("grid"), el("span", {className: "name"}, "Overview")),
-    [["Needs you", ["you"]], ["In progress", ["run", "idle"]], ["Failed", ["bad"]], ["Finished", ["ok", ""]]].map(([name, tones]) => {
+    [["Needs you", ["you"]], ["In progress", ["run", "idle"]], ["Stopped", ["halt"]], ["Failed", ["bad"]], ["Finished", ["ok", ""]]].map(([name, tones]) => {
       const mine = jobs.filter(j => tones.includes(state(j)[0]));
       return mine.length ? [el("h3", {}, name), mine.map(j => el("button", {className: "job", "data-k": j.id, title: j.title + ": " + state(j)[1], "aria-current": j.id === selected, onclick: () => choose(j.id)}, sign(state(j)[0]), el("span", {className: "name"}, j.title)))] : [];
     })].flat(3));
@@ -292,8 +294,8 @@ function drawFlow(j, events, again) {
   const at = FLOW.findIndex(s => s[0] === nowStep(j)), steps = byStep(events), st = state(j);
   put("flow", [j.id, at, st, events.length, step, j.activity_at], () => el("ol", {className: "line"}, FLOW.map(([key, name], i) => {
     const past = i < at || j.status === "done", now = i === at && !past, last = steps[key].at(-1);
-    const sub = past && last ? clock(last.created_at) : !now ? "" : st[0] === "run" ? "Working" : st[0] === "you" ? "Your turn" : st[0] === "bad" ? "Failed" : j.status === "cancelled" ? "Cancelled" : "Waiting";
-    const icon = past ? "ok" : now && st[0] === "bad" ? "bad" : {spec: "pen", build: "code", merge: "merge", done: "flag"}[key] || "you";
+    const sub = past && last ? clock(last.created_at) : !now ? "" : st[0] === "run" ? "Working" : st[0] === "you" ? "Your turn" : st[0] === "bad" ? "Failed" : st[0] === "halt" ? "Stopped" : j.status === "cancelled" ? "Cancelled" : "Waiting";
+    const icon = past ? "ok" : now && ["bad", "halt"].includes(st[0]) ? st[0] : {spec: "pen", build: "code", merge: "merge", done: "flag"}[key] || "you";
     const li = el("li", {className: (GATE.includes(key) ? "human " : "") + (past ? "past" : now ? "now " + st[0] : "")}, el("button", {"data-k": key, title: "Show what happened in this step", "aria-pressed": (step || nowStep(j)) === key, onclick: () => { step = key; showAll = false; tab = "activity"; again(); }},
       el("span", {className: "node"}, svg(icon)), el("b", {}, name), el("span", {className: "small dim num"}, sub, now && key === "build" && j.attempt > 1 ? ", try " + j.attempt : "")));
     if (now) li.setAttribute("aria-current", "step");
@@ -317,24 +319,26 @@ function drawNow(j, files, events) {
   const first = events[0], end = events.findLast(e => e.kind === "merged");
   put("now", [j.id, j.status, tone, label, j.activity_at, j.error, quiet, end?.id], () => {
     const box = (head, text, side, more) => el("div", {className: "status", role: "status"}, el("div", {}, el("b", {}, head), text && el("p", {}, text), more), side);
+    const stop = ["spec", "build"].includes(j.status) && el("button", {className: "btn stop", onclick: () => confirm("Stop this step? Its unfinished work is lost, but you can start it again.") && act(url + "/stop", {})}, svg("halt"), "Stop");
     const resume = text => {
       const say = "Continue software factory job " + j.id, b = el("button", {className: "btn"}, "Copy message");
       b.onclick = async () => { try { await navigator.clipboard.writeText(say); b.textContent = "Copied"; } catch { b.textContent = "Select the text and copy it"; } };
       return el("div", {}, el("p", {}, text), el("div", {className: "say"}, el("code", {}, say), b));
     };
+    if (tone === "halt") return box("Stopped", "Nothing was merged. Starting again runs this step from the beginning.", el("button", {className: "btn main", onclick: () => act(url + "/retry", {})}, "Start again"));
     if (j.status === "failed") return box("This ticket failed", null, el("button", {className: "btn main", onclick: () => act(url + "/retry", {})}, "Try again"), el("p", {className: "why pre mono"}, j.error || "Unknown error"));
     if (j.status === "spec_review") return box("The spec is ready for you", "Read it below. Claude starts building only when you approve.");
     if (j.status === "merge_review") return box("The code is ready for you", "Your checks and the AI review passed. Read the change, then decide.");
-    if (tone === "you") return box("Claude needs your permission", "Claude carries on as soon as you answer.");
-    if (tone === "run") return box(quiet ? NOTYET : says(label), null, j.activity_at && timer(j.activity_at, "clock"), quiet && el("div", {hidden: true, "data-late": j.activity_at}, resume("If Claude Code is not already working on this, open it in the software-factory folder and send:")));
+    if (tone === "you") return box("Claude needs your permission", "Claude carries on as soon as you answer.", stop);
+    if (tone === "run") return box(quiet ? NOTYET : says(label), null, el("div", {className: "side"}, j.activity_at && timer(j.activity_at, "clock"), stop), quiet && el("div", {hidden: true, "data-late": j.activity_at}, resume("If Claude Code is not already working on this, open it in the software-factory folder and send:")));
     if (j.status === "done") return box("Merged into " + j.base_branch, "From ticket to merged code" + (first && end ? " in " + took(Math.floor((date(end.created_at) - date(first.created_at)) / 1000)) : "") + ".");
     if (j.status === "cancelled") return box("This ticket was cancelled", "Nothing was merged.");
     if (j.status === "merge") return box("Waiting to merge", "This happens by itself in a moment.");
-    return box("Ready for Claude", null, null, resume("Open Claude Code in the software-factory folder and send:"));
+    return box("Ready for Claude", null, stop, resume("Open Claude Code in the software-factory folder and send:"));
   });
   const fileList = some => el("ul", {className: "files"}, some.map(f => el("li", {}, el("span", {className: "mono grow"}, f.path), f.added == null ? el("span", {className: "small dim"}, "binary") : plusMinus(f.added, f.removed))));
   // Only the first try is split between agents; fixes are made by one.
-  const parts = j.status === "build" && j.attempt === 1 && !j.head_sha && tone !== "bad" && j.spec?.work_parts || [];
+  const parts = j.status === "build" && j.attempt === 1 && !j.head_sha && j.spec?.work_parts || [];
   const owns = (p, f) => p.files.some(own => f.path === own || f.path.startsWith(own.replace(/\/$/, "") + "/"));
   put("files", [j.id, files, parts.length], () => {
     if (!parts.length) return files.length ? el("section", {}, el("div", {className: "sidehead"}, el("h3", {}, "Changing now")), fileList(files)) : [];
@@ -342,6 +346,20 @@ function drawNow(j, files, events) {
     return el("section", {}, el("div", {className: "sidehead"}, el("h3", {}, "Work split"), el("span", {className: "small dim"}, parts.length + " agents")), el("div", {className: "stack"},
       parts.map(p => { const mine = files.filter(f => owns(p, f)); return el("div", {className: "card pad"}, el("h3", {}, p.name), mine.length ? fileList(mine) : el("p", {className: "small dim"}, "No files yet")); }),
       joined.length ? el("div", {className: "card pad"}, el("h3", {}, "Joining the parts"), fileList(joined)) : null));
+  });
+}
+function drawApp(j, app) { // try the finished version before deciding
+  const url = "/jobs/" + j.id + "/app", on = app && app.state;
+  put("app", [j.id, app], () => {
+    if (!app) return [];
+    const go = (text, path, cls) => el("button", {className: "btn " + (cls || ""), "data-k": "app" + path, onclick: () => act(url + path, {})}, text);
+    const text = {off: ["Try it yourself", "Runs this version in a locked container on your computer, with no internet."], starting: ["Starting the app", "This takes a few seconds."], running: ["The app is running", "Open it and try it. Its data is lost when you stop it."],
+      failed: ["The app stopped", "The log below shows why."], unavailable: ["The app cannot be run yet", app.why]}[on];
+    return el("section", {className: "card tryit", "aria-label": "Try the app"}, el("div", {className: "tryrow"}, on === "starting" ? sign("run") : on === "running" ? sign("ok") : on === "failed" ? sign("bad") : ic("go"),
+      el("div", {className: "grow"}, el("h3", {}, text[0]), el("p", {className: "dim"}, text[1])),
+      on === "running" && el("a", {className: "btn main", href: app.url, target: "_blank", rel: "noopener noreferrer", "data-k": "appopen"}, "Open the app"),
+      ["starting", "running"].includes(on) ? go("Stop the app", "/stop") : on === "off" ? go("Run the app", "", "main") : on === "failed" ? go("Run it again", "", "main") : null),
+      app.log ? fold("app" + j.id + on, on === "failed", [el("span", {className: "grow"}, "App log")], el("pre", {className: "log"}, app.log), "applog") : null);
   });
 }
 function drawGate(j) {
@@ -376,14 +394,14 @@ function drawFacts(j, events, files) {
       [end ? "Ticket to merge" : "Open for", !first ? "" : end ? took(Math.floor((date(end.created_at) - date(first.created_at)) / 1000)) : j.status === "cancelled" ? "Closed" : timer(first.created_at)]].map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))))));
 }
 const NAME = {submitted: "Ticket created", spec: "Claude wrote the spec", build: "Claude wrote the code", review: "Claude reviewed the code", ready: "Code ready for approval", approved: "You approved",
-  changes_requested: "You asked for changes", merged: "Merged", merge_blocked: "Merge blocked", retried: "Tried again", failed: "Failed", crashed: "Worker crashed", cancel_requested: "Cancel requested", cancelled: "Cancelled", permission: "Permission"};
+  changes_requested: "You asked for changes", merged: "Merged", merge_blocked: "Merge blocked", stopped: "You stopped it", retried: "Started again", failed: "Failed", crashed: "Worker crashed", cancel_requested: "Cancel requested", cancelled: "Cancelled", permission: "Permission"};
 const title = e => e.kind === "permission" ? (e.ok ? "You allowed " : "You denied ") + (e.detail.startsWith("Allowed all") ? "all file edits in this job" : e.detail.split("\n")[0].split(" ").pop()) : e.kind.startsWith("check:") ? "Check: " + e.kind.slice(6) : e.kind === "verdict" ? (e.ok ? "Review passed" : "Review found problems") : NAME[e.kind] || e.kind;
 function activity(j, events, again) {
   const key = step || nowStep(j), name = (FLOW.find(f => f[0] === key) || ["", "Activity"])[1], [tone, label] = state(j);
   const mine = showAll ? events : byStep(events)[key] || [], running = tone === "run" && (showAll || key === j.status);
   const time = e => el("time", {className: "small dim num hide-s", title: date(e.created_at).toLocaleString()}, date(e.created_at).toLocaleTimeString());
   const rows = mine.slice().reverse().map(e => {
-    const fresh = e.id > freshAfter ? " fresh" : "", you = ["approved", "changes_requested", "submitted", "permission"].includes(e.kind);
+    const fresh = e.id > freshAfter ? " fresh" : "", you = ["approved", "changes_requested", "submitted", "permission", "stopped", "retried"].includes(e.kind);
     if (e.kind === "file" || e.kind === "note") return el("div", {className: "item" + fresh}, ic(e.kind), el("span", {className: "grow" + (e.kind === "file" ? " mono" : "")}, e.detail), time(e));
     return fold("e" + e.id, !e.ok, [you ? ic("you", "you") : ic(e.ok ? "ok" : "bad", e.ok ? "ok" : "bad"), el("span", {className: "grow"}, title(e)), e.duration_s ? el("span", {className: "small dim num"}, took(e.duration_s)) : null, time(e)], el("pre", {className: "log"}, e.detail || "No details"), fresh);
   });
@@ -453,7 +471,9 @@ function alerts() {
     const before = known.get(j.id);
     known.set(j.id, j.status);
     if (!before || before === j.status || !["spec_review", "merge_review", "done", "failed"].includes(j.status)) continue;
-    const [tone, label] = state(j), t = el("button", {className: "toast", onclick: () => { t.remove(); choose(j.id); }}, ic(tone, tone), el("span", {className: "grow"}, el("b", {}, tone === "you" ? "Your turn: " + label.toLowerCase() : label), el("span", {className: "dim small"}, j.title)));
+    const [tone, label] = state(j);
+    if (tone === "halt") continue;
+    const t = el("button", {className: "toast", onclick: () => { t.remove(); choose(j.id); }}, ic(tone, tone), el("span", {className: "grow"}, el("b", {}, tone === "you" ? "Your turn: " + label.toLowerCase() : label), el("span", {className: "dim small"}, j.title)));
     $("toasts").append(t); setTimeout(() => t.remove(), 7000);
   }
   const n = jobs.filter(j => GATE.includes(j.status)).length + asks.length;
@@ -471,14 +491,14 @@ async function refresh() {
     if (!j) drawBoard();
     else {
       const url = "/jobs/" + j.id, dk = j.id + j.base_sha + j.head_sha, building = j.status === "build" && live.includes(j.id);
-      const [events, files, diff] = await Promise.all([api(url + "/events"), building ? api(url + "/files") : [],
+      const [events, app, files, diff] = await Promise.all([api(url + "/events"), ["merge_review", "done"].includes(j.status) && j.head_sha ? api(url + "/app") : null, building ? api(url + "/files") : [],
         building ? api(url + "/live-diff") : j.head_sha && j.base_sha ? diffs[dk] ?? api(url + "/diff") : ""]);
       if (j.head_sha && !building) diffs[dk] = diff;
       if (j.id !== selected || busy) return;
       const parsed = parse(diff);
       put("top", [j.id, OVER.includes(j.status)], () => el("div", {className: "title"}, el("div", {}, el("p", {className: "dim"}, j.repo + " / ", el("span", {className: "mono"}, j.id)), el("h2", {}, j.title)),
-        !["done", "cancelled"].includes(j.status) && el("button", {className: "btn bare", onclick: () => confirm("Cancel this job for good?") && act(url + "/cancel", {})}, "Cancel job")));
-      drawNow(j, files, events); drawChecks(j, events); drawFacts(j, events, parsed); drawTabs(j, events, diff, parsed, building); drawGate(j);
+        !["done", "cancelled"].includes(j.status) && el("button", {className: "btn bare", onclick: () => confirm("Cancel this ticket for good? To pause it, use Stop instead.") && act(url + "/cancel", {})}, "Cancel ticket")));
+      drawNow(j, files, events); drawApp(j, app); drawChecks(j, events); drawFacts(j, events, parsed); drawTabs(j, events, diff, parsed, building); drawGate(j);
       freshAfter = events.length ? events.at(-1).id : 0;
     }
     tick();

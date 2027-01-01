@@ -44,7 +44,7 @@ class Worker:
             self.pipeline.run(job)
             log.info("job=%s now=%s cost=%.2f", job.id, job.status, job.cost_usd)
         except LeaseLost:
-            log.warning("job=%s was taken over by another worker", job.id)
+            log.warning("job=%s was stopped, or taken over by another worker", job.id)
         except Exception as e:
             log.exception("job=%s crashed", job.id)
             self._fail(job, e)

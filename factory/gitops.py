@@ -57,8 +57,7 @@ class Workspace:
         return self.gitdir.is_dir()
 
     def create(self) -> str:
-        self.delete()
-        self.dir.mkdir(parents=True)
+        self._empty()
         git(
             "clone", "-q", "--single-branch", "--branch", self.base,
             f"--separate-git-dir={self.gitdir}", str(self.repo), str(self.tree), isolated=True,
@@ -66,6 +65,19 @@ class Workspace:
         (self.tree / ".git").unlink()
         self._git("switch", "-q", "-c", self.branch)
         return self.head()
+
+    def _empty(self) -> None:
+        """Remove everything but the tree folder itself: Docker on macOS refuses, for a while,
+        to mount a folder that was deleted and made again under the same name."""
+        if self.tree.is_symlink():
+            self.tree.unlink()
+        self.tree.mkdir(parents=True, exist_ok=True)
+        old = [p for p in self.dir.iterdir() if p != self.tree]
+        for path in [*old, *self.tree.iterdir()]:
+            if path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path)
+            else:
+                path.unlink()
 
     def delete(self) -> None:
         shutil.rmtree(self.dir, ignore_errors=True)

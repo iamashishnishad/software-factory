@@ -13,3 +13,8 @@ command = "ruff check ."
 [[checks]]
 name = "security"
 command = "bandit -q -r app"
+
+# Optional: how to start the app, for the "Run the app" button. It runs offline in the image.
+[run]
+command = "uvicorn app.main:app --port 8000"
+port = 8000

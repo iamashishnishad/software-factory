@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from factory.models import GATES, RUNNABLE, Event, Job, Permission, Status, now
 
 MAX_CLAIMS = 3
+STOPPED = "Stopped by you"  # a failed job with this error was stopped; the page checks for it
 
 
 class Conflict(Exception):
@@ -109,6 +110,36 @@ class Store:
             if not stopped:  # a worker holds it; its heartbeat will see the flag
                 s.execute(update(Job).where(Job.id == job_id).values(cancel_requested=True))
             s.add(Event(job_id=job_id, kind="cancel_requested"))
+        return self.get(job_id)
+
+    def stop(self, job_id: str) -> Job:
+        """Stop the running step at once. `retry` starts that step again."""
+        job = self.get(job_id)
+        # A merge takes a moment and must not be cut in half.
+        if job.status not in (Status.SPEC, Status.BUILD):
+            raise Conflict(f"Job is in {job.status!r}; only writing a spec or code can be stopped")
+        with self.session.begin() as s:
+            stopped = s.execute(
+                update(Job)
+                .where(Job.id == job_id, Job.status == job.status)
+                .values(
+                    status=Status.FAILED,
+                    failed_stage=job.status,
+                    error=STOPPED,
+                    worker_id=None,  # the worker loses the job, so it can save nothing more
+                    lease_until=None,
+                    activity=None,
+                )
+                .returning(Job.id)
+            ).first()
+            if not stopped:
+                raise Conflict("Job changed at the same moment; look at it again")
+            s.execute(
+                update(Permission)
+                .where(Permission.job_id == job_id, Permission.status == "pending")
+                .values(status="denied")
+            )
+            s.add(Event(job_id=job_id, kind="stopped", detail=f"at {job.status}"))
         return self.get(job_id)
 
     def _decide(

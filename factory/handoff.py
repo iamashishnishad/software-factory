@@ -14,6 +14,10 @@ from factory.agent import AgentRun, Review, Spec
 from factory.config import Settings
 from factory.store import Conflict, LeaseLost, Store
 
+CLOSED = (
+    "That task is not open any more; the user may have stopped it. Stop working on it, "
+    "tell any subagents to stop, and call next_task"
+)
 SCHEMAS: dict[str, type[BaseModel]] = {"spec": Spec, "review": Review}
 
 PREAMBLE = """You are doing one step of a software factory job on the user's own computer.
@@ -98,7 +102,10 @@ class HandoffAgent:
                     raise LeaseLost(job_id)
                 if (_read(task) or {}).get("task_id") != task_id:
                     raise LeaseLost(job_id)  # another worker took the job over
-                if self.store.get(job_id).cancel_requested:
+                job = self.store.get(job_id)
+                if (job.worker_id or "") != owner:
+                    raise LeaseLost(job_id)  # the user stopped it
+                if job.cancel_requested:
                     return AgentRun(False, "Cancelled", None, 0, time.monotonic() - start)
                 self.stopping.wait(self.poll_s)
         finally:
@@ -122,7 +129,7 @@ def open_tasks(settings: Settings, store: Store) -> list[dict[str, Any]]:
 def report_progress(settings: Settings, store: Store, task_id: str, message: str) -> None:
     task = next((t for t in open_tasks(settings, store) if t["task_id"] == task_id), None)
     if task is None:
-        raise Conflict("That task is not open any more; call next_task")
+        raise Conflict(CLOSED)
     store.log(str(task["job_id"]), "note", message[:500])
 
 
@@ -131,7 +138,7 @@ def submit_result(
 ) -> None:
     task = next((t for t in open_tasks(settings, store) if t["task_id"] == task_id), None)
     if task is None:
-        raise Conflict("That task is not open any more; call next_task")
+        raise Conflict(CLOSED)
     schema = SCHEMAS.get(task["kind"])
     if schema:  # checked here so a bad answer can be fixed instead of failing the job
         data = schema.model_validate(data).model_dump()

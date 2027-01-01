@@ -36,6 +36,14 @@ class Check(BaseModel):
     command: str
 
 
+class RunApp(BaseModel):
+    """How to start the app, so that the user can try it."""
+
+    model_config = ConfigDict(extra="forbid")
+    command: str
+    port: int = Field(default=8000, ge=1, le=65535)
+
+
 class RepoConfig(BaseModel):
     """The target repo's factory.toml. Always read from the base commit, never the agent's copy."""
 
@@ -43,6 +51,7 @@ class RepoConfig(BaseModel):
     image: str = "factory-sandbox:latest"
     protected: list[str] = []
     checks: list[Check] = Field(min_length=1)
+    run: RunApp | None = None
 
     @classmethod
     def parse(cls, text: str) -> "RepoConfig":

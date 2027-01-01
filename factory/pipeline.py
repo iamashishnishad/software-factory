@@ -9,7 +9,7 @@ from factory.config import RepoConfig, Settings, resolve_repo
 from factory.gitops import GitError, Workspace, show
 from factory.models import Job, Status
 from factory.sandbox import Sandbox
-from factory.store import Store
+from factory.store import LeaseLost, Store
 
 MAX_DIFF = 400_000
 DOING = {
@@ -172,6 +172,8 @@ class Pipeline:
             job.id, cfg.image, ws.tree, prompt, writable=writable, schema=schema,
             budget_usd=min(left, self.settings.step_budget_usd),
         )  # fmt: skip
+        if self.store.get(job.id).worker_id != job.worker_id:
+            raise LeaseLost(job.id)
         self.store.log(
             job.id, kind, run.text, ok=run.ok, cost_usd=run.cost_usd, duration_s=run.duration_s
         )
@@ -189,7 +191,10 @@ class Pipeline:
             raise StageFailed(f"The agent returned an invalid {schema.__name__}: {e}") from e
 
     def _stop_if_cancelled(self, job: Job) -> None:
-        if self.store.get(job.id).cancel_requested:
+        current = self.store.get(job.id)
+        if current.worker_id != job.worker_id:
+            raise LeaseLost(job.id)  # the user stopped this step: record nothing more
+        if current.cancel_requested:
             raise Cancelled
 
     @staticmethod

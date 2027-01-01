@@ -44,6 +44,8 @@ Good to know:
 - Do not run `make worker` at the same time: it would take jobs and use the API key.
 - **Big tickets are built by several agents at once.** The spec splits the work into 2 to 4 parts with separate files, and you approve the split with the spec. A lead agent then combines the parts, and the checks and review run on the result. Small tickets use one agent. Several agents use up your Claude plan faster.
 - To continue by itself, Claude runs `factory wait` in the background. Claude Code may ask you to allow that command; it only waits. If the session was closed, open a new one and ask it to continue the job.
+- **Run the app** on a finished ticket starts that version in a locked container with no internet, so you can try it before you approve it. One app runs at a time.
+- **Stop** on a ticket ends the running step, and **Start again** runs it from the beginning. Claude Code may finish the action it is on; press Esc there to interrupt it at once.
 - One session works on one job at a time. Closing it gives the job back; unsubmitted edits are lost.
 - **Less isolated than the API key route:** Claude edits `var/work/JOB/tree` on your computer, under Claude Code's own permissions, not in a container. Checks still run in the sandbox.
 - Dollar limits do not apply; usage counts toward your Claude plan.
@@ -69,14 +71,15 @@ uv run factory diff JOB        # read the code
 uv run factory approve JOB     # merge into main
 ```
 
-Other commands: `changes JOB "feedback"`, `cancel JOB`, `retry JOB --add-budget 2`, `show JOB --full` (logs).
+Other commands: `changes JOB "feedback"`, `stop JOB` (the running step), `retry JOB --add-budget 2`, `cancel JOB` (for good), `show JOB --full` (logs).
 HTTP API: set `FACTORY_API_TOKEN` in `.env`, run `make api`, then open http://127.0.0.1:8000/docs.
 
 ## Add your own repo
 
 1. Put a git clone in `var/repos/` (or change `FACTORY_REPOS_ROOT`).
 2. Commit a `factory.toml` on your base branch. Copy `examples/demo-api/factory.toml`.
-3. Checks run **offline**. Add the packages your repo needs to `sandbox/Dockerfile`, or build your own image and name it in `factory.toml`.
+3. To get a **Run the app** button, say how to start the app in its `[run]` part. The app runs offline, in the image, which must have Python 3.
+4. Checks run **offline**. Add the packages your repo needs to `sandbox/Dockerfile`, or build your own image and name it in `factory.toml`.
 
 Better tests in your repo mean better results. The factory can only catch what the checks and the review can see.
 
@@ -110,6 +113,7 @@ Known limits:
 | `factory/worker.py` | Worker loop, heartbeat, crash handling |
 | `factory/mcp_server.py`, `handoff.py` | Claude Code as the AI worker, over MCP |
 | `factory/ui.html`, `watch.py` | The web page, and the live file tracking behind it |
+| `factory/runner.py` | Runs the finished app so you can try it |
 | `factory/permission.py` | Shows Claude's permission questions on the web page |
 | `factory/service.py`, `cli.py`, `api.py` | Ways to use it |
 | `install.sh`, `factory/doctor.py` | The installer and the setup check |

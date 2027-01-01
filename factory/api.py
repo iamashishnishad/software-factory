@@ -1,4 +1,6 @@
 import secrets
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any
@@ -10,8 +12,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from factory import service
 from factory.config import Settings
+from factory.gitops import GitError
 from factory.models import Event, Job
 from factory.permission import is_job_edit, page_seen
+from factory.runner import AppRunner
 from factory.store import Conflict, NotFound, Store
 
 
@@ -73,16 +77,22 @@ class EventOut(BaseModel):
     created_at: datetime
 
 
-def create_app(settings: Settings, store: Store) -> FastAPI:
+def create_app(settings: Settings, store: Store, runner: AppRunner | None = None) -> FastAPI:
     if len(settings.api_token) < 32:
         raise SystemExit("Set FACTORY_API_TOKEN to at least 32 characters (openssl rand -hex 32)")
     bearer = HTTPBearer()
+    apps = runner or AppRunner(settings, store)
 
     def auth(creds: Annotated[HTTPAuthorizationCredentials, Depends(bearer)]) -> None:
         if not secrets.compare_digest(creds.credentials.encode(), settings.api_token.encode()):
             raise HTTPException(401, "Wrong token")
 
-    app = FastAPI(title="Software Factory", version="0.1.0")
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        apps.stop()  # never leave a container behind
+
+    app = FastAPI(title="Software Factory", version="0.1.0", lifespan=lifespan)
     guard = [Depends(auth)]
 
     def error(status: int) -> Any:
@@ -94,6 +104,7 @@ def create_app(settings: Settings, store: Store) -> FastAPI:
     app.add_exception_handler(NotFound, error(404))
     app.add_exception_handler(Conflict, error(409))
     app.add_exception_handler(ValueError, error(422))
+    app.add_exception_handler(GitError, error(409))
 
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def ui() -> HTMLResponse:
@@ -182,6 +193,25 @@ def create_app(settings: Settings, store: Store) -> FastAPI:
     @app.post("/jobs/{job_id}/cancel", response_model=JobOut, dependencies=guard)
     def cancel(job_id: str) -> Job:
         return store.cancel(job_id)
+
+    @app.get("/jobs/{job_id}/app", dependencies=guard)
+    def app_status(job_id: str) -> dict[str, Any]:
+        """The running copy of this job's finished app."""
+        return apps.status(job_id)
+
+    @app.post("/jobs/{job_id}/app", dependencies=guard)
+    def run_app(job_id: str) -> dict[str, Any]:
+        apps.start(job_id)
+        return apps.status(job_id)
+
+    @app.post("/jobs/{job_id}/app/stop", dependencies=guard)
+    def stop_app(job_id: str) -> dict[str, Any]:
+        apps.stop(job_id)
+        return apps.status(job_id)
+
+    @app.post("/jobs/{job_id}/stop", response_model=JobOut, dependencies=guard)
+    def stop(job_id: str) -> Job:
+        return store.stop(job_id)
 
     @app.post("/jobs/{job_id}/retry", response_model=JobOut, dependencies=guard)
     def retry(job_id: str, body: RetryIn) -> Job:
