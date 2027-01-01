@@ -24,6 +24,7 @@ PREAMBLE = """You are doing one step of a software factory job on the user's own
   not installed here, skip running them; do not install anything.
 - Someone is watching live. Before each part of the work, call report_progress with this task_id
   and one short, plain sentence on what you are about to do. Do not include secrets.
+  With several agents, only you, the lead, report and submit.
 - When done, call submit_result with task_id "{task_id}".{answer}
 
 """

@@ -3,13 +3,35 @@
 import json
 import time
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Literal, Protocol
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from factory.config import Settings
 from factory.sandbox import Sandbox
+
+MAX_PARTS = 4
+
+
+class Part(BaseModel):
+    """A piece of the build that one agent can do while others do the rest."""
+
+    name: str
+    task: str
+    files: list[str] = Field(min_length=1)
+
+
+def _separate(parts: list[Part]) -> bool:
+    """True when no file, or folder of files, belongs to two parts."""
+    owned: list[tuple[int, tuple[str, ...]]] = []
+    for i, part in enumerate(parts):
+        for name in part.files:
+            path = PurePosixPath(name.casefold())  # macOS treats A.py and a.py as one file
+            if path.is_absolute() or not path.parts or ".." in path.parts:
+                return False
+            owned.append((i, path.parts))
+    return not any(i != j and b[: len(a)] == a for i, a in owned for j, b in owned)
 
 
 class Spec(BaseModel):
@@ -19,6 +41,14 @@ class Spec(BaseModel):
     files_likely_touched: list[str]
     out_of_scope: list[str]
     open_questions: list[str]
+    work_parts: list[Part] = []
+
+    @model_validator(mode="after")
+    def _safe_split(self) -> "Spec":
+        # Agents that share files would overwrite each other. One agent then builds it all.
+        if not 2 <= len(self.work_parts) <= MAX_PARTS or not _separate(self.work_parts):
+            self.work_parts = []
+        return self
 
 
 class Criterion(BaseModel):
@@ -121,6 +151,12 @@ def spec_prompt(
 Each acceptance criterion must be something an automated test can prove.
 Put real ambiguities in open_questions instead of guessing silently.
 
+work_parts lets several agents build at the same time. Use 2 to {MAX_PARTS} parts only when each \
+is a real piece of work that can be written without waiting for another. Otherwise leave it \
+empty: for a small change, one agent is faster. No file may be in two parts; list the exact \
+files, tests included. Each task must name the functions, routes and data shapes it shares with \
+other parts, so that they fit together. Leave files that join the parts out of all of them.
+
 <ticket>
 {title}
 
@@ -143,6 +179,19 @@ what fails:
 <spec>
 {_spec_text(spec)}
 </spec>"""
+    parts = spec.get("work_parts") or []
+    if parts and not feedback:  # fixing a finished build is one agent's job
+        text += f"""
+
+Build this as the lead of {len(parts)} agents. The user approved this split in work_parts.
+1. Start one subagent for each part, all in the same message so that they run at the same time. \
+Give each one the workspace path, the rules above, the whole spec and its own part. Tell it to \
+edit only the files of its part, and to run only its own tests, because the others are still \
+writing.
+2. Wait for all of them. Then read what they wrote, write the files that join the parts, and fix \
+whatever does not fit together.
+3. Run all the checks yourself on the combined code.
+If you cannot start subagents, do the parts yourself, one after the other."""
     if feedback:
         text += (
             "\n\nThe spec is already partly implemented in /work. Fix this feedback on the "

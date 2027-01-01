@@ -42,6 +42,7 @@ claude mcp add --scope user software-factory -- uv --directory /full/path/to/sof
 Good to know:
 
 - Do not run `make worker` at the same time: it would take jobs and use the API key.
+- **Big tickets are built by several agents at once.** The spec splits the work into 2 to 4 parts with separate files, and you approve the split with the spec. A lead agent then combines the parts, and the checks and review run on the result. Small tickets use one agent. Several agents use up your Claude plan faster.
 - One session works on one job at a time. Closing it gives the job back; unsubmitted edits are lost.
 - **Less isolated than the API key route:** Claude edits `var/work/JOB/tree` on your computer, under Claude Code's own permissions, not in a container. Checks still run in the sandbox.
 - Dollar limits do not apply; usage counts toward your Claude plan.

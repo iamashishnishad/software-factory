@@ -313,7 +313,17 @@ function drawNow(j, files, events) {
     if (j.status === "merge") return box("Waiting to merge", "This happens by itself in a moment.");
     return box("Ready for Claude", null, null, resume("Open Claude Code in the software-factory folder and send:"));
   });
-  put("files", [j.id, files], () => files.length ? el("section", {}, el("div", {className: "sidehead"}, el("h3", {}, "Changing now")), el("ul", {className: "files"}, files.map(f => el("li", {}, el("span", {className: "mono grow"}, f.path), f.added == null ? el("span", {className: "small dim"}, "binary") : plusMinus(f.added, f.removed))))) : []);
+  const fileList = some => el("ul", {className: "files"}, some.map(f => el("li", {}, el("span", {className: "mono grow"}, f.path), f.added == null ? el("span", {className: "small dim"}, "binary") : plusMinus(f.added, f.removed))));
+  // Only the first try is split between agents; fixes are made by one.
+  const parts = j.status === "build" && j.attempt === 1 && !j.head_sha && tone !== "bad" && j.spec?.work_parts || [];
+  const owns = (p, f) => p.files.some(own => f.path === own || f.path.startsWith(own.replace(/\/$/, "") + "/"));
+  put("files", [j.id, files, parts.length], () => {
+    if (!parts.length) return files.length ? el("section", {}, el("div", {className: "sidehead"}, el("h3", {}, "Changing now")), fileList(files)) : [];
+    const joined = files.filter(f => !parts.some(p => owns(p, f)));
+    return el("section", {}, el("div", {className: "sidehead"}, el("h3", {}, "Work split"), el("span", {className: "small dim"}, parts.length + " agents")), el("div", {className: "stack"},
+      parts.map(p => { const mine = files.filter(f => owns(p, f)); return el("div", {className: "card pad"}, el("h3", {}, p.name), mine.length ? fileList(mine) : el("p", {className: "small dim"}, "No files yet")); }),
+      joined.length ? el("div", {className: "card pad"}, el("h3", {}, "Joining the parts"), fileList(joined)) : null));
+  });
 }
 function drawGate(j) {
   // updated_at moves with every heartbeat, so it only counts while the job waits for a human
@@ -405,7 +415,7 @@ function codeView(j, files, unfinished) {
 }
 function specView(j) {
   const s = j.spec, part = (name, items, cls) => items && items.length ? el("div", {className: cls || ""}, el("h3", {}, name), el("ul", {}, items.map(i => el("li", {}, i)))) : null;
-  return el("div", {className: "spec"}, s ? [el("p", {className: "lead"}, s.summary), part("Questions Claude had, and what it assumed", s.open_questions, j.status === "spec_review" ? "ask" : ""), part("Requirements", s.requirements), part("How we know it works", s.acceptance_criteria), part("Not included", s.out_of_scope)]
+  return el("div", {className: "spec"}, s ? [el("p", {className: "lead"}, s.summary), part("Questions Claude had, and what it assumed", s.open_questions, j.status === "spec_review" ? "ask" : ""), part("Built by " + (s.work_parts || []).length + " agents at the same time", (s.work_parts || []).map(p => [el("b", {}, p.name), ": " + p.task, el("div", {className: "mono dim"}, p.files.join(", "))])), part("Requirements", s.requirements), part("How we know it works", s.acceptance_criteria), part("Not included", s.out_of_scope)]
     : el("p", {className: "dim"}, "Claude has not written the spec yet."), el("div", {}, el("h3", {}, "Your ticket"), el("p", {className: "pre"}, j.title + (j.body ? "\n\n" + j.body : ""))));
 }
 function drawTabs(j, events, diff, files, unfinished) {

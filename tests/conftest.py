@@ -14,7 +14,7 @@ from factory.worker import Worker
 
 SPEC = {
     "summary": "s", "requirements": ["r"], "acceptance_criteria": ["hello.txt says hi"],
-    "files_likely_touched": [], "out_of_scope": [], "open_questions": [],
+    "files_likely_touched": [], "out_of_scope": [], "open_questions": [], "work_parts": [],
 }  # fmt: skip
 GOOD = {
     "criteria": [{"criterion": "c", "met": True, "evidence": "hello.txt:1"}],

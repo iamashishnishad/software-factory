@@ -34,6 +34,8 @@ build -> checks -> review -> human approval -> merge. You do the AI steps.
 Loop: submit_ticket, then next_task. Read the task's instructions_file, do the work, call \
 submit_result, then next_task again, until it says a human is needed.
 
+- When a build task lists work_parts, the user has asked for and approved several agents: start \
+one subagent per part, all at once, then combine and check their work as the task says.
 - Do review tasks in a fresh subagent when you can, so the reviewer did not write the code.
 - Approval belongs to the user. Show them the spec or the diff and the approve command, then \
 stop. Never run `factory approve` yourself, even if asked to finish the whole job.
